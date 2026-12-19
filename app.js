@@ -1276,6 +1276,15 @@ const STATE = {
           { type: 'tv', id: 108978 },    // Reacher
           { type: 'movie', id: 845781 }, // Operação Natal
           { type: 'tv', id: 85077 }      // The Chosen
+        ],
+        globoplay: [
+          { type: 'tv', id: 226254 },    // Pablo & Luisão
+          { type: 'tv', id: 4607 },      // Lost
+          { type: 'tv', id: 210224 },    // Verônika com K
+          { type: 'tv', id: 196421 },    // Os Outros
+          { type: 'movie', id: 1614592 },// Bolão da Firma
+          { type: 'tv', id: 73752 },     // A Força do Querer
+          { type: 'tv', id: 90234 }      // A Dona do Pedaço
         ]
       };
 
@@ -1353,7 +1362,11 @@ const STATE = {
         fetchCuratedHits(CURATED_STREAMING_HITS.netflix),                                                                         // 17
         fetchCuratedHits(CURATED_STREAMING_HITS.hbomax),                                                                          // 18
         fetchCuratedHits(CURATED_STREAMING_HITS.prime),                                                                           // 19
-        fetchCuratedHits(CURATED_STREAMING_HITS.disney)                                                                           // 20
+        fetchCuratedHits(CURATED_STREAMING_HITS.disney),                                                                          // 20
+        // Globoplay (BR) — Séries, Novelas & Filmes
+        tmdbFetch('/discover/tv', { with_watch_providers: '307', watch_region: 'BR', 'first_air_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 21
+        tmdbFetch('/discover/movie', { with_watch_providers: '307', watch_region: 'BR', 'primary_release_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 22
+        fetchCuratedHits(CURATED_STREAMING_HITS.globoplay)                                                                        // 23
       ];
 
       const responses = await Promise.all(criticalRequests);
@@ -1369,6 +1382,7 @@ const STATE = {
       const hboMaxTrending = mergeStreamingItems(responses[8].results, responses[9].results, responses[18]);
       const primeTrending = mergeStreamingItems(responses[10].results, responses[11].results, responses[19]);
       const disneyTrending = mergeStreamingItems(responses[12].results, responses[13].results, responses[20]);
+      const globoplayTrending = mergeStreamingItems(responses[21].results, responses[22].results, responses[23]);
       const animationsTrending = mergeStreamingItems(responses[14].results, responses[15].results);
       const popularAll = responses[16].results || [];
       const recentCuratedLaunches = [...responses[17].slice(0, 6), ...responses[18].slice(0, 3)];
@@ -1514,6 +1528,9 @@ const STATE = {
 
       // 9. Em Alta no Disney+
       html += buildSection('Em Alta no Disney+', disneyTrending, 'tv');
+
+      // 10. Em Alta no Globoplay
+      html += buildSection('Em Alta no Globoplay', globoplayTrending, 'tv');
 
       // 10. Desenhos & Animações em Alta
       html += buildSection('Desenhos & Animações em Alta', animationsTrending, 'tv');
