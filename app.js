@@ -967,9 +967,10 @@ const STATE = {
     // 2. Badge de Status (Novidade/Temporada/etc.) no canto inferior
     const dateStr = item.release_date || item.first_air_date || '';
     const year = parseInt(dateStr.substring(0, 4)) || 0;
+    const recentThresholdYear = new Date().getFullYear() - 1;
     
     let statusText = '';
-    if (year >= 2023) {
+    if (year >= recentThresholdYear) {
       if (mediaType === 'tv') {
         statusText = (item.id % 2 === 0) ? 'Nova temporada' : 'Novo episódio';
       } else {
@@ -1206,30 +1207,78 @@ const STATE = {
         { title: 'Séries de Guerra e Política', id: '10768' }
       ];
 
-      // Phase 1: Critical Requests (only 7 requests) - loads extremely fast
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const recentStartDate = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+      // Helper para combinar Séries + Filmes (+ Desenhos/Animações) de um streaming ordenando pelos mais em alta
+      function mergeStreamingItems(tvList = [], movieList = []) {
+        const seen = new Set();
+        const combined = [];
+        for (const item of tvList) {
+          if (!item || !item.id) continue;
+          const key = `tv_${item.id}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          combined.push({ ...item, media_type: 'tv' });
+        }
+        for (const item of movieList) {
+          if (!item || !item.id) continue;
+          const key = `movie_${item.id}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          combined.push({ ...item, media_type: 'movie' });
+        }
+        return combined.sort((a, b) => (Number(b.popularity) || 0) - (Number(a.popularity) || 0));
+      }
+
+      // Phase 1: Critical Requests - carrega destaques em alta, lançamentos e principais streamings no topo
       const criticalRequests = [
-        tmdbFetch('/movie/now_playing').catch(() => ({ results: [] })),                   // 0
-        tmdbFetch('/movie/now_playing', { page: 2 }).catch(() => ({ results: [] })),       // 1
-        tmdbFetch('/trending/movie/week').catch(() => ({ results: [] })),                  // 2
-        tmdbFetch('/trending/tv/week').catch(() => ({ results: [] })),                     // 3
-        tmdbFetch('/movie/popular').catch(() => ({ results: [] })),                        // 4
-        tmdbFetch('/movie/popular', { page: 2 }).catch(() => ({ results: [] })),           // 5
-        tmdbFetch('/trending/tv/day').catch(() => ({ results: [] }))                       // 6
+        tmdbFetch('/movie/now_playing').catch(() => ({ results: [] })),                                                           // 0
+        tmdbFetch('/trending/all/day').catch(() => ({ results: [] })),                                                            // 1
+        tmdbFetch('/trending/movie/week').catch(() => ({ results: [] })),                                                         // 2
+        tmdbFetch('/trending/tv/week').catch(() => ({ results: [] })),                                                            // 3
+        tmdbFetch('/trending/tv/day').catch(() => ({ results: [] })),                                                             // 4
+        // Lançamentos novos (séries e filmes recentes)
+        tmdbFetch('/discover/tv', {
+          sort_by: 'popularity.desc',
+          'first_air_date.gte': recentStartDate,
+          'first_air_date.lte': todayIso,
+          'vote_count.gte': 10
+        }).catch(() => ({ results: [] })),                                                                                        // 5
+        // Netflix (BR) — Séries + Filmes + Desenhos
+        tmdbFetch('/discover/tv', { with_watch_providers: '8', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 6
+        tmdbFetch('/discover/movie', { with_watch_providers: '8', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 7
+        // HBO / Max (BR) — Séries + Filmes + Desenhos
+        tmdbFetch('/discover/tv', { with_watch_providers: '1899|384', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 8
+        tmdbFetch('/discover/movie', { with_watch_providers: '1899|384', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 9
+        // Prime Video (BR) — Séries + Filmes
+        tmdbFetch('/discover/tv', { with_watch_providers: '119', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 10
+        tmdbFetch('/discover/movie', { with_watch_providers: '119', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 11
+        // Disney+ (BR) — Séries + Filmes + Desenhos
+        tmdbFetch('/discover/tv', { with_watch_providers: '337', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 12
+        tmdbFetch('/discover/movie', { with_watch_providers: '337', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 13
+        // Desenhos & Animações em Alta (Séries + Filmes)
+        tmdbFetch('/discover/tv', { with_genres: '16', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),              // 14
+        tmdbFetch('/discover/movie', { with_genres: '16', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),           // 15
+        tmdbFetch('/movie/popular').catch(() => ({ results: [] }))                                                                // 16
       ];
 
       const responses = await Promise.all(criticalRequests);
 
-      const nowPlaying1 = responses[0];
-      const nowPlaying2 = responses[1];
+      const nowPlayingAll = responses[0].results || [];
+      const trendingAllDay = (responses[1].results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv');
       const trendingMovies = responses[2];
       const trendingSeries = responses[3];
-      const popular1 = responses[4];
-      const popular2 = responses[5];
-      const trendingSeriesDay = responses[6];
+      const trendingSeriesDay = responses[4];
+      const newSeriesRecent = responses[5].results || [];
 
-      // Combinar páginas
-      const nowPlayingAll = [...(nowPlaying1.results || []), ...(nowPlaying2.results || [])];
-      const popularAll = [...(popular1.results || []), ...(popular2.results || [])];
+      const netflixTrending = mergeStreamingItems(responses[6].results, responses[7].results);
+      const hboMaxTrending = mergeStreamingItems(responses[8].results, responses[9].results);
+      const primeTrending = mergeStreamingItems(responses[10].results, responses[11].results);
+      const disneyTrending = mergeStreamingItems(responses[12].results, responses[13].results);
+      const animationsTrending = mergeStreamingItems(responses[14].results, responses[15].results);
+      const popularAll = responses[16].results || [];
+      const newReleasesMixed = mergeStreamingItems(newSeriesRecent, nowPlayingAll);
 
       // Garantir que "O Mentalista" (Série #1) esteja no Top 10 Séries
       try {
@@ -1268,9 +1317,10 @@ const STATE = {
         console.warn("Erro ao carregar O Mentalista:", e);
       }
 
-      // Set featured on banner (daily rotating movie/series)
-      const heroItem = await selectDailyFeaturedItem(nowPlayingAll, trendingSeries.results);
-      renderHero(heroItem || trendingMovies.results.find(isItemClean) || trendingMovies.results[0]);
+      // Destaque principal no topo: prioriza o que está em alta agora (séries/filmes/streamings)
+      const heroCandidates = [...trendingAllDay, ...netflixTrending.slice(0, 5), ...hboMaxTrending.slice(0, 5)];
+      const heroItem = await selectDailyFeaturedItem(nowPlayingAll, trendingSeries.results, heroCandidates);
+      renderHero(heroItem || trendingAllDay.find(isItemClean) || trendingMovies.results.find(isItemClean) || trendingMovies.results[0]);
 
       let html = '';
 
@@ -1342,31 +1392,46 @@ const STATE = {
         </section>
       `;
 
-      // 1. Lançamentos no Cinema
-      html += buildSection('Lançamentos no Cinema', nowPlayingAll, 'movie');
+      // 1. Em Alta Hoje (Séries, Filmes e Animações — estilo início da Netflix)
+      html += buildSection('🔥 Em Alta Hoje no DarkFlix', trendingAllDay, 'movie');
 
-      // 2. Minha Lista
+      // 2. Acabaram de Sair (Séries Novas e Lançamentos de Filmes)
+      html += buildSection('🆕 Lançamentos & Séries Novas', newReleasesMixed, 'tv');
+
+      // 3. Em Alta na Netflix (Séries, Filmes & Desenhos)
+      html += buildSection('Em Alta na Netflix', netflixTrending, 'tv');
+
+      // 4. Em Alta na HBO / Max (Séries, Filmes & Animações)
+      html += buildSection('Em Alta na HBO / Max', hboMaxTrending, 'tv');
+
+      // 5. Top 10 Séries em Alta
+      html += buildTop10Section('Top 10 Séries em Alta Hoje', trendingSeriesDay.results, 'tv');
+
+      // 6. Top 10 Filmes em Alta
+      html += buildTop10Section('Top 10 Filmes no DarkFlix', trendingMovies.results, 'movie');
+
+      // 7. Minha Lista
       if (STATE.favorites.length > 0) {
         html += buildSection('Minha Lista', STATE.favorites, 'movie');
       }
 
-      // Top 10 Filmes
-      html += buildTop10Section('Top 10 Filmes no DarkFlix', trendingMovies.results, 'movie');
+      // 8. Em Alta no Prime Video
+      html += buildSection('Em Alta no Prime Video', primeTrending, 'tv');
 
-      // 3. Filmes em Destaque (trending semana)
-      html += buildSection('Filmes em Destaque', trendingMovies.results, 'movie');
+      // 9. Em Alta no Disney+
+      html += buildSection('Em Alta no Disney+', disneyTrending, 'tv');
 
-      // Top 10 Séries
-      html += buildTop10Section('Top 10 Séries no DarkFlix', trendingSeries.results, 'tv');
+      // 10. Desenhos & Animações em Alta
+      html += buildSection('Desenhos & Animações em Alta', animationsTrending, 'tv');
 
-      // 4. Séries Populares (trending semana)
-      html += buildSection('Séries Populares', trendingSeries.results, 'tv');
+      // 11. Lançamentos no Cinema
+      html += buildSection('Lançamentos no Cinema', nowPlayingAll, 'movie');
 
-      // 9. Populares Agora
-      html += buildSection('Populares Agora', popularAll, 'movie');
+      // 12. Séries Populares da Semana
+      html += buildSection('Séries em Destaque da Semana', trendingSeries.results, 'tv');
 
-      // 11. Séries em Alta Hoje
-      html += buildSection('Séries em Alta Hoje', trendingSeriesDay.results, 'tv');
+      // 13. Filmes Populares Agora
+      html += buildSection('Filmes Populares Agora', popularAll, 'movie');
 
       // Placeholder for Phase 2 deferred categories with premium animation spinner
       html += `
@@ -1412,7 +1477,13 @@ const STATE = {
             tmdbFetch('/movie/upcoming').catch(() => ({ results: [] })),                       // 1
             tmdbFetch('/tv/top_rated').catch(() => ({ results: [] })),                         // 2
             tmdbFetch('/tv/on_the_air').catch(() => ({ results: [] })),                        // 3
-            tmdbFetch('/tv/popular').catch(() => ({ results: [] }))                            // 4
+            tmdbFetch('/tv/popular').catch(() => ({ results: [] })),                           // 4
+            // Apple TV+ (BR)
+            tmdbFetch('/discover/tv', { with_watch_providers: '350', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 5
+            tmdbFetch('/discover/movie', { with_watch_providers: '350', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 6
+            // Paramount+ (BR)
+            tmdbFetch('/discover/tv', { with_watch_providers: '531', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 7
+            tmdbFetch('/discover/movie', { with_watch_providers: '531', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] }))  // 8
           ];
 
           // Requests das categorias por gênero de FILMES
@@ -1435,14 +1506,18 @@ const STATE = {
           const tvTopRated = defResponses[2];
           const tvOnTheAir = defResponses[3];
           const tvPopular = defResponses[4];
+          const appleTvTrending = mergeStreamingItems(defResponses[5].results, defResponses[6].results);
+          const paramountTrending = mergeStreamingItems(defResponses[7].results, defResponses[8].results);
           
-          const baseDefCount = 5;
+          const baseDefCount = 9;
           const movieCategoryResults = defResponses.slice(baseDefCount, baseDefCount + homeCategories.length);
           const seriesCategoryResults = defResponses.slice(baseDefCount + homeCategories.length, defResponses.length - 1);
           const animeResults = defResponses[defResponses.length - 1];
 
           let defHtml = '';
           
+          defHtml += buildSection('Em Alta no Apple TV+', appleTvTrending, 'tv');
+          defHtml += buildSection('Em Alta no Paramount+', paramountTrending, 'tv');
           defHtml += buildSection('Séries no Ar Agora', tvOnTheAir.results, 'tv');
           defHtml += buildSection('Mais Bem Avaliados', topRated.results, 'movie');
           defHtml += buildSection('Próximos Lançamentos', upcoming.results, 'movie');
@@ -1529,28 +1604,22 @@ const STATE = {
     }
   }
 
-  async function selectDailyFeaturedItem(nowPlayingMovies, trendingSeriesList) {
-    // Curated list of classic highly requested series/movies to mix in
-    const curatedClassics = [
-      { id: 71446, media_type: 'tv' },   // La Casa de Papel
-      { id: 210815, media_type: 'tv' },  // Berlim
-      { id: 66732, media_type: 'tv' },   // Stranger Things
-      { id: 1396, media_type: 'tv' },    // Breaking Bad
-      { id: 70523, media_type: 'tv' },   // Dark
-      { id: 119051, media_type: 'tv' },  // Wandinha (Wednesday)
-      { id: 157336, media_type: 'movie' } // Interstellar
-    ];
-
+  async function selectDailyFeaturedItem(nowPlayingMovies, trendingSeriesList, liveTrendingPool = []) {
     const candidates = [];
 
-    // Add curated hits
-    curatedClassics.forEach(item => {
-      candidates.push({ id: item.id, media_type: item.media_type });
-    });
+    // Prioriza os títulos mais quentes em alta agora (Netflix, HBO/Max, Trending do dia)
+    if (liveTrendingPool && liveTrendingPool.length > 0) {
+      liveTrendingPool.slice(0, 12).forEach(item => {
+        if (isItemClean(item)) {
+          const type = item.media_type || (item.title ? 'movie' : 'tv');
+          candidates.push({ id: item.id, media_type: type, data: item });
+        }
+      });
+    }
 
     // Add cinema releases (filtrados)
     if (nowPlayingMovies && nowPlayingMovies.length > 0) {
-      nowPlayingMovies.forEach(item => {
+      nowPlayingMovies.slice(0, 10).forEach(item => {
         if (isItemClean(item)) {
           candidates.push({ id: item.id, media_type: 'movie', data: item });
         }
@@ -1559,11 +1628,22 @@ const STATE = {
 
     // Add trending series (filtrados)
     if (trendingSeriesList && trendingSeriesList.length > 0) {
-      trendingSeriesList.forEach(item => {
+      trendingSeriesList.slice(0, 10).forEach(item => {
         if (isItemClean(item)) {
           candidates.push({ id: item.id, media_type: 'tv', data: item });
         }
       });
+    }
+
+    // Fallback se a lista estiver vazia
+    if (candidates.length === 0) {
+      const curatedClassics = [
+        { id: 71446, media_type: 'tv' },
+        { id: 66732, media_type: 'tv' },
+        { id: 119051, media_type: 'tv' },
+        { id: 157336, media_type: 'movie' }
+      ];
+      curatedClassics.forEach(item => candidates.push({ id: item.id, media_type: item.media_type }));
     }
 
     // Deduplicate candidates by key (media_type + id)
