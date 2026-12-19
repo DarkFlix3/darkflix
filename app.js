@@ -1209,29 +1209,115 @@ const STATE = {
 
       const todayIso = new Date().toISOString().slice(0, 10);
       const recentStartDate = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const recentCatalogStart = `${new Date().getFullYear() - 2}-01-01`;
 
-      // Helper para combinar Séries + Filmes (+ Desenhos/Animações) de um streaming ordenando pelos mais em alta
-      function mergeStreamingItems(tvList = [], movieList = []) {
+      // Rankings reais em alta no Brasil (Dezembro 2026 — Séries, Filmes e Desenhos/Animações)
+      const CURATED_STREAMING_HITS = {
+        netflix: [
+          { type: 'tv', id: 224330 },    // Ilhados com a Sogra
+          { type: 'tv', id: 294607 },    // Trinity
+          { type: 'movie', id: 172385 }, // Rio 2 (Desenho/Animação)
+          { type: 'tv', id: 288672 },    // Orgulho e Preconceito (2026)
+          { type: 'movie', id: 1515392 },// Dia Ruim (Bad Day)
+          { type: 'tv', id: 85077 },     // The Chosen: Os Escolhidos
+          { type: 'movie', id: 46195 },  // Rio (Desenho/Animação)
+          { type: 'tv', id: 91239 },     // Bridgerton
+          { type: 'movie', id: 39254 },  // Gigantes de Aço
+          { type: 'tv', id: 223386 },    // Homem em Chamas
+          { type: 'movie', id: 1318447 },// O Jogo do Predador (Apex)
+          { type: 'tv', id: 259731 },    // Dele & Dela (His & Hers)
+          { type: 'movie', id: 1000837 },// Ainda Estou Aqui
+          { type: 'tv', id: 124364 },    // Origem (From)
+          { type: 'movie', id: 360920 }, // O Grinch (Desenho/Animação)
+          { type: 'tv', id: 244447 },    // Casadas e Caçadoras
+          { type: 'tv', id: 113962 },    // Lioness
+          { type: 'movie', id: 364689 }, // O Touro Ferdinando (Desenho/Animação)
+          { type: 'movie', id: 575265 }  // Missão: Impossível - O Acerto Final
+        ],
+        hbomax: [
+          { type: 'movie', id: 969681 }, // Homem-Aranha: Um Novo Dia
+          { type: 'tv', id: 243875 },    // Georgie e Mandy: Seu Primeiro Casamento
+          { type: 'tv', id: 223397 },    // Cidade de Deus: A Luta Não Para
+          { type: 'movie', id: 1302904 },// Da Magia à Sedução 2
+          { type: 'movie', id: 693134 }, // Duna: Parte Dois
+          { type: 'tv', id: 81723 },     // A Idade Dourada
+          { type: 'movie', id: 1389765 },// Batman: A Queda do Morcego (Animação)
+          { type: 'tv', id: 291904 },    // O Mundo Maravilhosamente Estranho de Gumball (Desenho)
+          { type: 'movie', id: 438631 }, // Duna
+          { type: 'tv', id: 254514 },    // Harry Potter: Bruxos da Confeitaria
+          { type: 'movie', id: 51170 },  // O Bicho Vai Pegar 3 (Desenho)
+          { type: 'tv', id: 103972 }     // Aeroporto: Área Restrita
+        ],
+        disney: [
+          { type: 'tv', id: 103540 },    // Percy Jackson e os Olimpianos
+          { type: 'movie', id: 617126 }, // Quarteto Fantástico: Primeiros Passos
+          { type: 'movie', id: 986056 }, // Thunderbolts*
+          { type: 'tv', id: 213375 },    // VisionQuest
+          { type: 'tv', id: 84958 },     // Loki
+          { type: 'movie', id: 533535 }, // Deadpool & Wolverine
+          { type: 'tv', id: 107113 },    // Only Murders in the Building
+          { type: 'tv', id: 82728 },     // Bluey (Desenho)
+          { type: 'tv', id: 63926 },     // One-Punch Man (Anime)
+          { type: 'movie', id: 299534 }, // Vingadores: Ultimato
+          { type: 'tv', id: 456 },       // Os Simpsons (Desenho)
+          { type: 'movie', id: 771 }     // Esqueceram de Mim
+        ],
+        prime: [
+          { type: 'movie', id: 1377237 },// Três Horas Para Viver (Runner)
+          { type: 'tv', id: 250670 },    // Maxton Hall - O Mundo Entre Nós
+          { type: 'tv', id: 84773 },     // O Senhor dos Anéis: Os Anéis de Poder
+          { type: 'tv', id: 249522 },    // Beast Games
+          { type: 'tv', id: 171802 },    // Blade Runner 2099
+          { type: 'movie', id: 1171145 },// Caminhos do Crime
+          { type: 'tv', id: 108978 },    // Reacher
+          { type: 'movie', id: 845781 }, // Operação Natal
+          { type: 'tv', id: 85077 }      // The Chosen
+        ]
+      };
+
+      async function fetchCuratedHits(entries = []) {
+        const results = await Promise.all(
+          entries.map(({ type, id }) =>
+            tmdbFetch(`/${type}/${id}`)
+              .then(d => (d && d.id ? { ...d, media_type: type, _curatedHit: true } : null))
+              .catch(() => null),
+          ),
+        );
+        return results.filter(Boolean);
+      }
+
+      // Helper para combinar hits curados + Séries/Filmes recentes do streaming sem duplicar
+      function mergeStreamingItems(tvList = [], movieList = [], curatedFirst = []) {
         const seen = new Set();
         const combined = [];
+        for (const item of curatedFirst) {
+          if (!item || !item.id) continue;
+          const type = item.media_type || (item.title ? 'movie' : 'tv');
+          const key = `${type}_${item.id}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          combined.push({ ...item, media_type: type, _curatedHit: true });
+        }
+        const recentExtras = [];
         for (const item of tvList) {
           if (!item || !item.id) continue;
           const key = `tv_${item.id}`;
           if (seen.has(key)) continue;
           seen.add(key);
-          combined.push({ ...item, media_type: 'tv' });
+          recentExtras.push({ ...item, media_type: 'tv' });
         }
         for (const item of movieList) {
           if (!item || !item.id) continue;
           const key = `movie_${item.id}`;
           if (seen.has(key)) continue;
           seen.add(key);
-          combined.push({ ...item, media_type: 'movie' });
+          recentExtras.push({ ...item, media_type: 'movie' });
         }
-        return combined.sort((a, b) => (Number(b.popularity) || 0) - (Number(a.popularity) || 0));
+        recentExtras.sort((a, b) => (Number(b.popularity) || 0) - (Number(a.popularity) || 0));
+        return [...combined, ...recentExtras];
       }
 
-      // Phase 1: Critical Requests - carrega destaques em alta, lançamentos e principais streamings no topo
+      // Phase 1: Critical Requests - carrega destaques reais em alta, lançamentos e principais streamings no topo
       const criticalRequests = [
         tmdbFetch('/movie/now_playing').catch(() => ({ results: [] })),                                                           // 0
         tmdbFetch('/trending/all/day').catch(() => ({ results: [] })),                                                            // 1
@@ -1245,22 +1331,26 @@ const STATE = {
           'first_air_date.lte': todayIso,
           'vote_count.gte': 10
         }).catch(() => ({ results: [] })),                                                                                        // 5
-        // Netflix (BR) — Séries + Filmes + Desenhos
-        tmdbFetch('/discover/tv', { with_watch_providers: '8', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 6
-        tmdbFetch('/discover/movie', { with_watch_providers: '8', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 7
-        // HBO / Max (BR) — Séries + Filmes + Desenhos
-        tmdbFetch('/discover/tv', { with_watch_providers: '1899|384', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 8
-        tmdbFetch('/discover/movie', { with_watch_providers: '1899|384', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 9
-        // Prime Video (BR) — Séries + Filmes
-        tmdbFetch('/discover/tv', { with_watch_providers: '119', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 10
-        tmdbFetch('/discover/movie', { with_watch_providers: '119', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 11
-        // Disney+ (BR) — Séries + Filmes + Desenhos
-        tmdbFetch('/discover/tv', { with_watch_providers: '337', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 12
-        tmdbFetch('/discover/movie', { with_watch_providers: '337', watch_region: 'BR', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 13
+        // Netflix (BR) recentes — Séries + Filmes + Desenhos
+        tmdbFetch('/discover/tv', { with_watch_providers: '8', watch_region: 'BR', 'first_air_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 6
+        tmdbFetch('/discover/movie', { with_watch_providers: '8', watch_region: 'BR', 'primary_release_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 7
+        // HBO / Max (BR) recentes — Séries + Filmes + Desenhos
+        tmdbFetch('/discover/tv', { with_watch_providers: '1899|384', watch_region: 'BR', 'first_air_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 8
+        tmdbFetch('/discover/movie', { with_watch_providers: '1899|384', watch_region: 'BR', 'primary_release_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 9
+        // Prime Video (BR) recentes — Séries + Filmes
+        tmdbFetch('/discover/tv', { with_watch_providers: '119', watch_region: 'BR', 'first_air_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 10
+        tmdbFetch('/discover/movie', { with_watch_providers: '119', watch_region: 'BR', 'primary_release_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 11
+        // Disney+ (BR) recentes — Séries + Filmes + Desenhos
+        tmdbFetch('/discover/tv', { with_watch_providers: '337', watch_region: 'BR', 'first_air_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 12
+        tmdbFetch('/discover/movie', { with_watch_providers: '337', watch_region: 'BR', 'primary_release_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })), // 13
         // Desenhos & Animações em Alta (Séries + Filmes)
         tmdbFetch('/discover/tv', { with_genres: '16', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),              // 14
         tmdbFetch('/discover/movie', { with_genres: '16', sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),           // 15
-        tmdbFetch('/movie/popular').catch(() => ({ results: [] }))                                                                // 16
+        tmdbFetch('/movie/popular').catch(() => ({ results: [] })),                                                               // 16
+        fetchCuratedHits(CURATED_STREAMING_HITS.netflix),                                                                         // 17
+        fetchCuratedHits(CURATED_STREAMING_HITS.hbomax),                                                                          // 18
+        fetchCuratedHits(CURATED_STREAMING_HITS.prime),                                                                           // 19
+        fetchCuratedHits(CURATED_STREAMING_HITS.disney)                                                                           // 20
       ];
 
       const responses = await Promise.all(criticalRequests);
@@ -1272,10 +1362,10 @@ const STATE = {
       const trendingSeriesDay = responses[4];
       const newSeriesRecent = responses[5].results || [];
 
-      const netflixTrending = mergeStreamingItems(responses[6].results, responses[7].results);
-      const hboMaxTrending = mergeStreamingItems(responses[8].results, responses[9].results);
-      const primeTrending = mergeStreamingItems(responses[10].results, responses[11].results);
-      const disneyTrending = mergeStreamingItems(responses[12].results, responses[13].results);
+      const netflixTrending = mergeStreamingItems(responses[6].results, responses[7].results, responses[17]);
+      const hboMaxTrending = mergeStreamingItems(responses[8].results, responses[9].results, responses[18]);
+      const primeTrending = mergeStreamingItems(responses[10].results, responses[11].results, responses[19]);
+      const disneyTrending = mergeStreamingItems(responses[12].results, responses[13].results, responses[20]);
       const animationsTrending = mergeStreamingItems(responses[14].results, responses[15].results);
       const popularAll = responses[16].results || [];
       const newReleasesMixed = mergeStreamingItems(newSeriesRecent, nowPlayingAll);
@@ -1568,11 +1658,11 @@ const STATE = {
     // 1. Deve ter poster e imagem de fundo
     if (!item.poster_path || !item.backdrop_path) return false;
 
-    // 2. Deve ter sinopse razoável
-    if (!item.overview || item.overview.trim().length < 10) return false;
+    // 2. Deve ter sinopse razoável (itens curados em alta passam mesmo com sinopse curta)
+    if (!item._curatedHit && (!item.overview || item.overview.trim().length < 10)) return false;
 
-    // 3. Filtro de popularidade (ignorar itens muito obscuros)
-    if (item.popularity && item.popularity < 15) return false;
+    // 3. Filtro de popularidade (ignorar itens muito obscuros, exceto hits curados do Top 10 Brasil)
+    if (!item._curatedHit && item.popularity && item.popularity < 15) return false;
 
     // 4. Bloquear títulos com caracteres não-latinos estranhos (ex: Hindi/Devanagari, Árabe, Cirílico, CJK)
     const title = item.title || item.name || '';
