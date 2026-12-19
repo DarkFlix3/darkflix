@@ -1214,11 +1214,15 @@ const STATE = {
       // Rankings reais em alta no Brasil (Dezembro 2026 — Séries, Filmes e Desenhos/Animações)
       const CURATED_STREAMING_HITS = {
         netflix: [
+          { type: 'tv', id: 336108 },    // Rauls (Estreia Dez/2026)
           { type: 'tv', id: 224330 },    // Ilhados com a Sogra
           { type: 'tv', id: 294607 },    // Trinity
+          { type: 'movie', id: 940009 }, // Ray Gunn (Animação Dez/2026)
+          { type: 'movie', id: 1457866 },// As Novas Desventuras de Cliff Booth (Dez/2026)
           { type: 'movie', id: 172385 }, // Rio 2 (Desenho/Animação)
           { type: 'tv', id: 288672 },    // Orgulho e Preconceito (2026)
           { type: 'movie', id: 1515392 },// Dia Ruim (Bad Day)
+          { type: 'tv', id: 82596 },     // Emily em Paris
           { type: 'tv', id: 85077 },     // The Chosen: Os Escolhidos
           { type: 'movie', id: 46195 },  // Rio (Desenho/Animação)
           { type: 'tv', id: 91239 },     // Bridgerton
@@ -1324,12 +1328,11 @@ const STATE = {
         tmdbFetch('/trending/movie/week').catch(() => ({ results: [] })),                                                         // 2
         tmdbFetch('/trending/tv/week').catch(() => ({ results: [] })),                                                            // 3
         tmdbFetch('/trending/tv/day').catch(() => ({ results: [] })),                                                             // 4
-        // Lançamentos novos (séries e filmes recentes)
+        // Lançamentos novos (séries e filmes recentes — sem travar por vote_count para incluir estreias recentes)
         tmdbFetch('/discover/tv', {
           sort_by: 'popularity.desc',
           'first_air_date.gte': recentStartDate,
-          'first_air_date.lte': todayIso,
-          'vote_count.gte': 10
+          'first_air_date.lte': todayIso
         }).catch(() => ({ results: [] })),                                                                                        // 5
         // Netflix (BR) recentes — Séries + Filmes + Desenhos
         tmdbFetch('/discover/tv', { with_watch_providers: '8', watch_region: 'BR', 'first_air_date.gte': recentCatalogStart, sort_by: 'popularity.desc' }).catch(() => ({ results: [] })),    // 6
@@ -1368,7 +1371,8 @@ const STATE = {
       const disneyTrending = mergeStreamingItems(responses[12].results, responses[13].results, responses[20]);
       const animationsTrending = mergeStreamingItems(responses[14].results, responses[15].results);
       const popularAll = responses[16].results || [];
-      const newReleasesMixed = mergeStreamingItems(newSeriesRecent, nowPlayingAll);
+      const recentCuratedLaunches = [...responses[17].slice(0, 6), ...responses[18].slice(0, 3)];
+      const newReleasesMixed = mergeStreamingItems(newSeriesRecent, nowPlayingAll, recentCuratedLaunches);
 
       // Garantir que "O Mentalista" (Série #1) esteja no Top 10 Séries
       try {
