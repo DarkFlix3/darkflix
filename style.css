@@ -8297,6 +8297,317 @@ ul, ol {
 }
 
 /* ==========================================================================
+   TROPHY ROOM v5 — MEMÓRIA DA CONQUISTA, RANKING DA CONTA & STORIES 9:16
+   ========================================================================== */
+
+/* Memória ("Desbloqueada assistindo...") nos cards e no inspector */
+.ach-origin-chip {
+  width: 100%;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin: 0 0 10px;
+  text-align: left;
+}
+
+.ach-origin-chip.centered {
+  text-align: center;
+  padding: 10px 14px;
+}
+
+.ach-origin-chip small {
+  display: block;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-bottom: 1px;
+}
+
+.ach-origin-chip strong {
+  display: block;
+  font-size: 0.74rem;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-origin-chip span {
+  display: block;
+  font-size: 0.64rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 1px;
+}
+
+/* Botões de compartilhamento lado a lado (16:9 e Stories 9:16) */
+.ach-share-buttons-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.ach-share-buttons-row .btn-share-badge {
+  flex: 1;
+  padding: 9px 10px;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-share-story {
+  border-color: rgba(232, 121, 249, 0.5) !important;
+  background: linear-gradient(95deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.18)) !important;
+  color: #f5d0fe !important;
+}
+
+.btn-share-story:hover {
+  background: linear-gradient(95deg, #a855f7, #ec4899) !important;
+  color: #fff !important;
+  box-shadow: 0 0 18px rgba(217, 70, 239, 0.45) !important;
+}
+
+/* Pódio & Lista do Ranking entre os Perfis da Conta */
+.ach-ranking-wrap {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 6px 0 12px;
+}
+
+.ach-ranking-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 22px);
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.ach-podium-card {
+  flex: 1 1 180px;
+  max-width: 245px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  padding: 18px 14px;
+  text-align: center;
+  position: relative;
+  transition: transform 0.25s ease;
+}
+
+.ach-podium-card:hover {
+  transform: translateY(-3px);
+}
+
+.ach-podium-card.pos-1 {
+  order: 2;
+  max-width: 270px;
+  padding: 24px 18px;
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.15) 0%, rgba(16, 18, 28, 0.96) 100%);
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 28px rgba(251, 191, 36, 0.18);
+}
+
+.ach-podium-card.pos-2 {
+  order: 1;
+  border-color: rgba(209, 213, 219, 0.45);
+}
+
+.ach-podium-card.pos-3 {
+  order: 3;
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.ach-podium-card.is-current {
+  box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.7), 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.ach-podium-crown {
+  font-size: 1.5rem;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.ach-podium-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 0 auto 10px;
+  border: 2.5px solid rgba(255, 255, 255, 0.25);
+  background: #0b0d14;
+}
+
+.ach-podium-card.pos-1 .ach-podium-avatar {
+  width: 84px;
+  height: 84px;
+  border-color: #fbbf24;
+}
+
+.ach-podium-card.pos-2 .ach-podium-avatar {
+  border-color: #d1d5db;
+}
+
+.ach-podium-card.pos-3 .ach-podium-avatar {
+  border-color: #cd7f32;
+}
+
+.ach-podium-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ach-podium-name {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-podium-rank {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.ach-podium-xp {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #fde68a;
+}
+
+.ach-podium-card.pos-1 .ach-podium-xp {
+  font-size: 1.65rem;
+}
+
+.ach-podium-stats {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: #cbd5e1;
+}
+
+.ach-podium-last {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ach-ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 13px;
+  padding: 10px 16px;
+}
+
+.ach-ranking-row.is-current {
+  border-color: rgba(229, 9, 20, 0.55);
+  background: rgba(229, 9, 20, 0.07);
+}
+
+.ach-ranking-pos {
+  width: 28px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #9ca3af;
+}
+
+.ach-ranking-row-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.ach-ranking-row-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ach-ranking-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-ranking-row-info strong {
+  color: #fff;
+  font-size: 0.88rem;
+  display: block;
+}
+
+.ach-ranking-row-info span {
+  color: #9ca3af;
+  font-size: 0.7rem;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-ranking-row-xp {
+  text-align: right;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  color: #fbbf24;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.ach-ranking-row-xp small {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.66rem;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.ach-ranking-footer-note {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted, #9ca3af);
+}
+
+.ach-ranking-footer-note strong {
+  color: #fde68a;
+}
+
+@media (max-width: 600px) {
+  .ach-podium-card.pos-1 { order: 1; max-width: 100%; flex-basis: 100%; }
+  .ach-podium-card.pos-2 { order: 2; }
+  .ach-podium-card.pos-3 { order: 3; }
+}
+
+/* ==========================================================================
    ADAPTAÇÃO RESPONSIVA UNIVERSAL (CELULAR, TABLET, NOTEBOOK, PC, 4K & TV)
    Garante que nenhum elemento corte ou vaze em qualquer tamanho de tela.
    ========================================================================== */

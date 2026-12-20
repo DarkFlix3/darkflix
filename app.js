@@ -8745,7 +8745,7 @@ const STATE = {
     } catch (e) {}
     const cloudData = (p && p.achievements && typeof p.achievements === 'object') ? p.achievements : {};
 
-    // União segura: nunca perde conquistas desbloqueadas offline ou em outro aparelho
+    // União segura: nunca perde conquistas desbloqueadas offline ou em outro aparelho (preservando origemTitulo)
     const merged = { ...localData };
     Object.keys(cloudData).forEach(k => {
       if (!merged[k]) {
@@ -8753,7 +8753,11 @@ const STATE = {
       } else {
         const lt = merged[k].desbloqueadoEm || Infinity;
         const ct = cloudData[k].desbloqueadoEm || Infinity;
-        merged[k] = { desbloqueadoEm: Math.min(lt, ct) };
+        merged[k] = {
+          desbloqueadoEm: Math.min(lt, ct),
+          ...(cloudData[k].origemTitulo ? { origemTitulo: cloudData[k].origemTitulo, origemTipo: cloudData[k].origemTipo || '' } : {}),
+          ...(merged[k].origemTitulo ? { origemTitulo: merged[k].origemTitulo, origemTipo: merged[k].origemTipo || '' } : {})
+        };
       }
     });
     return merged;
@@ -8893,7 +8897,9 @@ const STATE = {
   function avaliarFranquiasEPeriodo(item, meta, stats, silent = false) {
     const watchId = Number(item.id);
     const combinedTitle = `${item.title || ''} ${(meta && (meta.title || meta.name || meta.original_title || meta.original_name)) || ''}`.toLowerCase();
-    const opts = { silent };
+    const origemTitulo = String(item.title || (meta && (meta.title || meta.name)) || '').trim();
+    const origemTipo = item.type === 'movie' ? 'movie' : (item.type === 'tv' ? 'tv' : (item.type || ''));
+    const opts = { silent, origemTitulo, origemTipo };
 
     // Stranger Things (TMDB 66732)
     if (watchId === 66732 || /\bstranger things\b/i.test(combinedTitle)) {
@@ -8964,8 +8970,11 @@ const STATE = {
     }
   }
 
-  function avaliarMarcosPorStats(stats, silent = false) {
-    const opts = { silent };
+  function avaliarMarcosPorStats(stats, silent = false, origin = null) {
+    const opts = {
+      silent,
+      ...(origin && origin.origemTitulo ? { origemTitulo: origin.origemTitulo, origemTipo: origin.origemTipo || '' } : {})
+    };
     const movieCount = Object.keys(stats.movies || {}).length;
     const seriesCount = Object.keys(stats.series || {}).length;
     const epCount = Object.keys(stats.episodes || {}).length;
@@ -8999,9 +9008,13 @@ const STATE = {
     let statsChanged = false;
 
     // 1. Hábito noturno (02h - 05h)
+    const watchOrigin = {
+      origemTitulo: String(watchItem.title || (meta && (meta.title || meta.name)) || '').trim(),
+      origemTipo: watchItem.type || ''
+    };
     const currentHour = new Date().getHours();
     if (currentHour >= 2 && currentHour <= 5) {
-      desbloquearConquista('coruja_noturna');
+      desbloquearConquista('coruja_noturna', null, watchOrigin);
       if (!watchItem._nightCounted) {
         watchItem._nightCounted = true;
         stats.nightSessions = (stats.nightSessions || 0) + 1;
@@ -9050,10 +9063,10 @@ const STATE = {
           }
 
           if (STATE.sessionConsecutiveEpisodes >= 5) {
-            desbloquearConquista('maratona');
+            desbloquearConquista('maratona', null, watchOrigin);
           }
           if (watchId === 66732 && STATE.sessionSeriesStreaks[66732] >= 3) {
-            desbloquearConquista('demogorgon');
+            desbloquearConquista('demogorgon', null, watchOrigin);
           }
         }
       }
@@ -9070,7 +9083,7 @@ const STATE = {
 
     if (statsChanged) {
       await salvarStatsPerfil(stats, profileId);
-      avaliarMarcosPorStats(stats, false);
+      avaliarMarcosPorStats(stats, false, watchOrigin);
     }
   }
 
@@ -9084,10 +9097,11 @@ const STATE = {
       stats.books[key] = Date.now();
       salvarStatsPerfil(stats, profileId);
     }
-    desbloquearConquista('leitor_sagrado');
+    const bookOrigin = { origemTitulo: String(book.title || 'Livro / HQ').trim(), origemTipo: 'book' };
+    desbloquearConquista('leitor_sagrado', null, bookOrigin);
     const titleLower = `${book.title || ''} ${book.author || ''}`.toLowerCase();
     if (/\b(saint seiya|cavaleiros do zod[ií]aco)\b/i.test(titleLower)) {
-      desbloquearConquista('armadura_ouro');
+      desbloquearConquista('armadura_ouro', null, bookOrigin);
     }
   }
 
@@ -9099,7 +9113,11 @@ const STATE = {
     if (!stats.channels[key]) {
       stats.channels[key] = Date.now();
       salvarStatsPerfil(stats, profileId);
-      avaliarMarcosPorStats(stats, false);
+      const canalObj = (typeof listaCanais !== 'undefined' && Array.isArray(listaCanais))
+        ? listaCanais.find(c => String(c.id) === String(canalId))
+        : null;
+      const canalNome = canalObj ? canalObj.nome : String(canalId || 'Canal 24h');
+      avaliarMarcosPorStats(stats, false, { origemTitulo: canalNome, origemTipo: 'canal' });
     }
   }
 
@@ -9113,7 +9131,7 @@ const STATE = {
       stats.watchParties[key] = Date.now();
       salvarStatsPerfil(stats, profileId);
     }
-    avaliarMarcosPorStats(stats, false);
+    avaliarMarcosPorStats(stats, false, { origemTitulo: `Watch Party #${roomCode}`, origemTipo: 'party' });
   }
 
   // Sincronização retroativa com o histórico "Continuar Assistindo" do perfil
@@ -9179,11 +9197,16 @@ const STATE = {
 
     _unlockInFlight.add(lockKey);
     try {
+      const entry = { desbloqueadoEm: Date.now() };
+      if (options.origemTitulo) {
+        entry.origemTitulo = String(options.origemTitulo).trim().slice(0, 120);
+      }
+      if (options.origemTipo) {
+        entry.origemTipo = String(options.origemTipo).trim().slice(0, 24);
+      }
       const updated = {
         ...currentAchievements,
-        [conquistaId]: {
-          desbloqueadoEm: Date.now()
-        }
+        [conquistaId]: entry
       };
 
       localStorage.setItem(`darkflix_achievements_${targetId}`, JSON.stringify(updated));
@@ -9387,6 +9410,14 @@ const STATE = {
       btn.classList.toggle('active', btn.dataset.filter === activeFilter);
     });
 
+    // Aba Ranking entre os perfis da conta
+    if (activeFilter === 'ranking') {
+      grid.innerHTML = renderizarRankingPerfisHtml(profileId);
+      const spEl = document.getElementById('achievements-next-spotlight');
+      if (spEl) spEl.style.display = 'none';
+      return;
+    }
+
     // Filtrar conquistas
     const filteredList = CONQUISTAS_CATALOGO.filter(c => {
       const isUnlocked = !!achievements[c.id];
@@ -9444,7 +9475,13 @@ const STATE = {
             </div>
             <h4 class="achievement-name">${escapeHtmlAch(displayName)}</h4>
             <p class="achievement-description">${escapeHtmlAch(displayDesc)}</p>
-            ${isUnlocked && unlockedDateStr ? `<div class="achievement-unlocked-date">✓ Desbloqueada em ${unlockedDateStr} • +${c.xp} XP</div>` : ''}
+            ${isUnlocked && unlockData.origemTitulo ? `
+              <div class="ach-origin-chip">
+                <small>${unlockData.origemTipo === 'book' ? '📖 Desbloqueada lendo' : (unlockData.origemTipo === 'party' ? '🎟️ Desbloqueada em' : (unlockData.origemTipo === 'canal' ? '📡 Desbloqueada em' : '🎬 Desbloqueada assistindo'))}</small>
+                <strong title="${escapeHtmlAch(unlockData.origemTitulo)}">${escapeHtmlAch(unlockData.origemTitulo)}</strong>
+                <span>${unlockedDateStr ? `${unlockedDateStr} • ` : ''}+${c.xp} XP</span>
+              </div>
+            ` : (isUnlocked && unlockedDateStr ? `<div class="achievement-unlocked-date">✓ Desbloqueada em ${unlockedDateStr} • +${c.xp} XP</div>` : '')}
             ${progressHtml}
             ${isUnlocked ? `
               <button type="button" class="btn-equip-badge ${isEquipped ? 'equipped' : ''}" onclick="event.stopPropagation(); window.equiparBadgeClick('${c.id}')">
@@ -9539,7 +9576,18 @@ const STATE = {
 
     if (status) {
       if (isUnlocked) {
-        status.innerHTML = `<div class="achievement-unlocked-date" style="margin:0;font-size:0.78rem;">✓ Desbloqueada em ${formatarDataConquista(unlockData.desbloqueadoEm)}</div>`;
+        const originLabel = unlockData.origemTipo === 'book'
+          ? '📖 Desbloqueada lendo'
+          : (unlockData.origemTipo === 'party'
+            ? '🎟️ Desbloqueada em'
+            : (unlockData.origemTipo === 'canal' ? '📡 Desbloqueada em' : '🎬 Desbloqueada assistindo'));
+        status.innerHTML = unlockData.origemTitulo
+          ? `<div class="ach-origin-chip centered">
+              <small>${originLabel}</small>
+              <strong>“${escapeHtmlAch(unlockData.origemTitulo)}”</strong>
+              <span>${formatarDataConquista(unlockData.desbloqueadoEm)}${STATE.currentProfile ? ` • Perfil: ${escapeHtmlAch(STATE.currentProfile.name)}` : ''}</span>
+            </div>`
+          : `<div class="achievement-unlocked-date" style="margin:0;font-size:0.78rem;">✓ Desbloqueada em ${formatarDataConquista(unlockData.desbloqueadoEm)}</div>`;
       } else if (isHiddenSecret) {
         status.innerHTML = `<div class="achievement-hint" style="color:#d8b4fe;border-color:rgba(168,85,247,0.4);background:rgba(168,85,247,0.1);"><strong>Misteriosa:</strong> ??? (Revele descobrindo como desbloquear)</div>`;
       } else if (c.metaProgresso) {
@@ -9567,62 +9615,121 @@ const STATE = {
       }
     }
 
-    if (shareBtn) {
-      if (isUnlocked) {
-        shareBtn.style.display = 'block';
-        shareBtn.onclick = () => compartilharConquista(c.id);
-      } else {
-        shareBtn.style.display = 'none';
-      }
+    const shareRow = document.getElementById('ach-share-buttons-row');
+    const shareStoryBtn = document.getElementById('ach-detail-share-story-btn');
+    if (shareRow) {
+      shareRow.style.display = isUnlocked ? 'flex' : 'none';
+    }
+    if (shareBtn && isUnlocked) {
+      shareBtn.onclick = () => compartilharConquista(c.id, 'landscape');
+    }
+    if (shareStoryBtn && isUnlocked) {
+      shareStoryBtn.onclick = () => compartilharConquista(c.id, 'story');
     }
 
     ov.style.display = 'flex';
   }
 
-  async function compartilharConquista(conquistaId) {
+  // ---------- Ranking entre os Perfis da Conta ----------
+  function renderizarRankingPerfisHtml(activeProfileId) {
+    const profilesObj = (STATE.allProfiles && Object.keys(STATE.allProfiles).length > 0)
+      ? STATE.allProfiles
+      : (STATE.currentProfile ? { [STATE.currentProfile.id]: STATE.currentProfile } : {});
+    const ids = Object.keys(profilesObj);
+    if (ids.length === 0) {
+      return `<div class="achievement-empty-state">Crie ou selecione um perfil para visualizar o ranking da conta.</div>`;
+    }
+
+    const ranking = ids.map(id => {
+      const p = profilesObj[id] || {};
+      const ach = obterConquistasPerfil(id);
+      let xp = 0, total = 0, platinas = 0, ouros = 0, lastEntry = null, lastAch = null;
+      CONQUISTAS_CATALOGO.forEach(c => {
+        if (ach[c.id]) {
+          total++;
+          xp += c.xp;
+          if (c.raridade === 'platina') platinas++;
+          if (c.raridade === 'ouro') ouros++;
+          const ts = ach[c.id].desbloqueadoEm || 0;
+          if (!lastEntry || ts >= (lastEntry.desbloqueadoEm || 0)) {
+            lastEntry = ach[c.id];
+            lastAch = c;
+          }
+        }
+      });
+      const lvl = calcularNivelConquistas(xp);
+      const avatarUrl = p.avatar || (typeof PRESET_AVATARS !== 'undefined' && PRESET_AVATARS[0] ? PRESET_AVATARS[0].url : 'assets/favicon1.jpg');
+      const lastLabel = lastEntry && lastEntry.origemTitulo
+        ? `Última: “${lastEntry.origemTitulo}”`
+        : (lastAch ? `Última: ${lastAch.nome}` : 'Nenhuma conquista ainda');
+      return { id, name: p.name || 'Perfil', avatar: avatarUrl, xp, total, platinas, ouros, lvl, lastLabel };
+    }).sort((a, b) => (b.xp - a.xp) || (b.platinas - a.platinas) || (b.total - a.total));
+
+    const crowns = ['👑', '🥈', '🥉'];
+    const top3 = ranking.slice(0, 3);
+    const rest = ranking.slice(3);
+
+    const podiumHtml = top3.map((r, idx) => {
+      const pos = idx + 1;
+      const isCur = r.id === activeProfileId;
+      return `
+        <div class="ach-podium-card pos-${pos}${isCur ? ' is-current' : ''}">
+          <div class="ach-podium-crown">${crowns[idx]}</div>
+          <div class="ach-podium-avatar"><img src="${escapeHtmlAch(r.avatar)}" alt="${escapeHtmlAch(r.name)}"></div>
+          <h4 class="ach-podium-name">${escapeHtmlAch(r.name)}${isCur ? ' •' : ''}</h4>
+          <div class="ach-podium-rank">Nv. ${r.lvl.level} • ${escapeHtmlAch(r.lvl.nome)}</div>
+          <div class="ach-podium-xp">${r.xp} XP</div>
+          <div class="ach-podium-stats"><span>💎 ${r.platinas}</span><span>🥇 ${r.ouros}</span><span>🏆 ${r.total}/${CONQUISTAS_CATALOGO.length}</span></div>
+          <div class="ach-podium-last" title="${escapeHtmlAch(r.lastLabel)}">${escapeHtmlAch(r.lastLabel)}</div>
+        </div>
+      `;
+    }).join('');
+
+    const restHtml = rest.map((r, idx) => {
+      const pos = idx + 4;
+      const isCur = r.id === activeProfileId;
+      return `
+        <div class="ach-ranking-row${isCur ? ' is-current' : ''}">
+          <div class="ach-ranking-pos">${pos}º</div>
+          <div class="ach-ranking-row-avatar"><img src="${escapeHtmlAch(r.avatar)}" alt="${escapeHtmlAch(r.name)}"></div>
+          <div class="ach-ranking-row-info">
+            <strong>${escapeHtmlAch(r.name)}</strong>
+            <span>Nv. ${r.lvl.level} • ${escapeHtmlAch(r.lvl.nome)} • ${escapeHtmlAch(r.lastLabel)}</span>
+          </div>
+          <div class="ach-ranking-row-xp">${r.xp} XP<small>${r.total}/${CONQUISTAS_CATALOGO.length} troféus</small></div>
+        </div>
+      `;
+    }).join('');
+
+    const singleTip = ranking.length === 1
+      ? `<div class="ach-ranking-footer-note">Crie mais perfis na tela <strong>“Quem está assistindo?”</strong> para disputar o pódio com família e amigos!</div>`
+      : `<div class="ach-ranking-footer-note">Desempate automático: <strong>1º XP Total</strong> → <strong>2º Platinas</strong> → <strong>3º Troféus desbloqueados</strong>.</div>`;
+
+    return `
+      <div class="ach-ranking-wrap">
+        <div class="ach-ranking-podium">${podiumHtml}</div>
+        ${restHtml ? `<div class="ach-ranking-list">${restHtml}</div>` : ''}
+        ${singleTip}
+      </div>
+    `;
+  }
+
+  async function gerarCardConquistaCanvas(conquistaId, formato = 'landscape') {
     const c = CONQUISTAS_CATALOGO.find(item => item.id === conquistaId);
-    if (!c) return;
+    if (!c) return null;
     const profileId = getProfileIdSeguro();
     const achievements = obterConquistasPerfil(profileId);
     const unlockData = achievements[c.id];
     const totalXp = CONQUISTAS_CATALOGO.reduce((sum, item) => sum + (achievements[item.id] ? item.xp : 0), 0);
     const lvl = calcularNivelConquistas(totalXp);
     const playerName = (STATE.currentProfile && STATE.currentProfile.name) || 'Espectador';
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 560;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
+    const playerAvatar = (STATE.currentProfile && STATE.currentProfile.avatar) || '';
+    const dateLabel = unlockData ? formatarDataConquista(unlockData.desbloqueadoEm) : formatarDataConquista(Date.now());
+    const origemTitulo = (unlockData && unlockData.origemTitulo) ? unlockData.origemTitulo : '';
     const accent = c.raridade === 'platina' ? '#38bdf8' : (c.raridade === 'prata' ? '#d1d5db' : '#fbbf24');
-    const bgGrad = ctx.createRadialGradient(280, 260, 40, 540, 280, 760);
-    bgGrad.addColorStop(0, c.raridade === 'platina' ? '#0f2842' : (c.raridade === 'prata' ? '#242934' : '#3a250a'));
-    bgGrad.addColorStop(0.55, '#0d1018');
-    bgGrad.addColorStop(1, '#05060a');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1080, 560);
-
-    // Moldura elegante
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(26, 26, 1028, 508);
-    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(38, 38, 1004, 484);
-
-    // Desenhar medalha circular (foto 3D ou emblema SVG)
-    const cx = 240, cy = 280, r = 132;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
-    ctx.fillStyle = accent;
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 35;
-    ctx.fill();
-    ctx.restore();
 
     const loadImg = (src) => new Promise((resolve) => {
+      if (!src) return resolve(null);
       const im = new Image();
       im.crossOrigin = 'anonymous';
       im.onload = () => resolve(im);
@@ -9635,48 +9742,184 @@ const STATE = {
       : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(obterSvgEmblema(c))}`;
     const medalImg = await loadImg(medalSrc);
 
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    if (formato === 'story') {
+      // ---------- CARD VERTICAL 9:16 (1080 × 1920) PARA STORIES / STATUS ----------
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const bgGrad = ctx.createRadialGradient(540, 680, 60, 540, 960, 1250);
+      bgGrad.addColorStop(0, c.raridade === 'platina' ? '#0f2842' : (c.raridade === 'prata' ? '#242934' : '#3d270a'));
+      bgGrad.addColorStop(0.5, '#0d1018');
+      bgGrad.addColorStop(1, '#04050a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      // Moldura elegante
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(42, 42, 996, 1836);
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(62, 62, 956, 1796);
+
+      // Topo DARKFLIX
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#e50914';
+      ctx.font = '900 96px Arial, sans-serif';
+      ctx.fillText('DARKFLIX', 540, 210);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.font = '700 28px Arial, sans-serif';
+      ctx.fillText(c.secreta ? 'TROFÉU SECRETO REVELADO' : 'CONQUISTA DESBLOQUEADA', 540, 266);
+
+      // Medalha central com glow
+      const cx = 540, cy = 660, r = 240;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+      ctx.fillStyle = accent; ctx.shadowColor = accent; ctx.shadowBlur = 55; ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      if (medalImg) ctx.drawImage(medalImg, cx - r, cy - r, r * 2, r * 2);
+      else { ctx.fillStyle = '#111827'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
+      ctx.restore();
+
+      // Badge de raridade
+      ctx.fillStyle = accent;
+      ctx.font = '800 32px Arial, sans-serif';
+      ctx.fillText(`${c.raridade.toUpperCase()}  •  +${c.xp} XP`, 540, 1005);
+
+      // Título
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 64px Arial, sans-serif';
+      ctx.fillText(c.nome, 540, 1105, 880);
+
+      // Descrição quebrada em linhas
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '400 34px Arial, sans-serif';
+      const words = c.descricao.split(' ');
+      let line = '', y = 1190;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > 820 && line) { ctx.fillText(line, 540, y); line = w; y += 46; }
+        else line = test;
+      }
+      if (line) ctx.fillText(line, 540, y);
+
+      // Caixa de memória ("DESBLOQUEADA ASSISTINDO")
+      if (origemTitulo) {
+        const boxY = Math.max(y + 70, 1340);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.fillRect(140, boxY, 800, 136);
+        ctx.strokeRect(140, boxY, 800, 136);
+        ctx.restore();
+        ctx.fillStyle = accent;
+        ctx.font = '800 22px Arial, sans-serif';
+        ctx.fillText(unlockData && unlockData.origemTipo === 'book' ? 'DESBLOQUEADA LENDO' : 'DESBLOQUEADA ASSISTINDO', 540, boxY + 48);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 34px Arial, sans-serif';
+        ctx.fillText(origemTitulo, 540, boxY + 100, 740);
+      }
+
+      // Rodapé com avatar, perfil, nível e data
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(120, 1650); ctx.lineTo(960, 1650); ctx.stroke();
+
+      const avImg = await loadImg(playerAvatar);
+      if (avImg) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(185, 1740, 52, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        ctx.drawImage(avImg, 133, 1688, 104, 104);
+        ctx.restore();
+        ctx.strokeStyle = accent; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(185, 1740, 52, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 38px Arial, sans-serif';
+      ctx.fillText(playerName, avImg ? 265 : 130, 1732);
+      ctx.fillStyle = accent;
+      ctx.font = '700 28px Arial, sans-serif';
+      ctx.fillText(`Nível ${lvl.level} • ${lvl.nome} • ${totalXp} XP`, avImg ? 265 : 130, 1776);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.font = '600 26px Arial, sans-serif';
+      ctx.fillText(dateLabel, 955, 1754);
+      ctx.textAlign = 'left';
+      return canvas;
+    }
+
+    // ---------- CARD HORIZONTAL 16:9 (1080 × 560) ----------
+    canvas.width = 1080;
+    canvas.height = 560;
+    const bgGrad = ctx.createRadialGradient(280, 260, 40, 540, 280, 760);
+    bgGrad.addColorStop(0, c.raridade === 'platina' ? '#0f2842' : (c.raridade === 'prata' ? '#242934' : '#3a250a'));
+    bgGrad.addColorStop(0.55, '#0d1018');
+    bgGrad.addColorStop(1, '#05060a');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1080, 560);
+
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(26, 26, 1028, 508);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(38, 38, 1004, 484);
+
+    const cx = 240, cy = 280, r = 132;
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
+    ctx.beginPath(); ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
+    ctx.fillStyle = accent; ctx.shadowColor = accent; ctx.shadowBlur = 35; ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
     if (medalImg) ctx.drawImage(medalImg, cx - r, cy - r, r * 2, r * 2);
     else { ctx.fillStyle = '#111827'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
     ctx.restore();
 
-    // Textos da conquista
     ctx.fillStyle = '#e50914';
     ctx.font = '900 32px Arial, sans-serif';
-    ctx.fillText('DARKFLIX', 430, 108);
+    ctx.fillText('DARKFLIX', 430, 104);
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.font = '700 16px Arial, sans-serif';
-    ctx.fillText('CONQUISTA DESBLOQUEADA', 430, 146);
+    ctx.fillText(c.secreta ? 'TROFÉU SECRETO REVELADO' : 'CONQUISTA DESBLOQUEADA', 430, 140);
 
     ctx.fillStyle = accent;
     ctx.font = '800 18px Arial, sans-serif';
-    ctx.fillText(`${c.raridade.toUpperCase()}  •  +${c.xp} XP  •  ${c.categoria.toUpperCase()}`, 430, 198);
+    ctx.fillText(`${c.raridade.toUpperCase()}  •  +${c.xp} XP  •  ${c.categoria.toUpperCase()}`, 430, 190);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 44px Arial, sans-serif';
-    ctx.fillText(c.nome, 430, 260, 580);
+    ctx.fillText(c.nome, 430, 250, 580);
 
     ctx.fillStyle = '#cbd5e1';
     ctx.font = '400 22px Arial, sans-serif';
     const words = c.descricao.split(' ');
-    let line = '', y = 310;
+    let line = '', y = 296;
     for (const w of words) {
       const test = line ? `${line} ${w}` : w;
-      if (ctx.measureText(test).width > 560 && line) { ctx.fillText(line, 430, y); line = w; y += 30; }
+      if (ctx.measureText(test).width > 560 && line) { ctx.fillText(line, 430, y); line = w; y += 28; }
       else line = test;
     }
     if (line) ctx.fillText(line, 430, y);
 
-    // Rodapé com nome do perfil, nível e data
+    if (origemTitulo) {
+      ctx.fillStyle = accent;
+      ctx.font = '700 16px Arial, sans-serif';
+      ctx.fillText(`Liberada com: ${origemTitulo}`, 430, Math.min(394, y + 36), 570);
+    }
+
     ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx.beginPath();
-    ctx.moveTo(430, 415);
-    ctx.lineTo(1000, 415);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(430, 415); ctx.lineTo(1000, 415); ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 22px Arial, sans-serif';
@@ -9685,14 +9928,22 @@ const STATE = {
     ctx.font = '700 18px Arial, sans-serif';
     ctx.fillText(`Nível ${lvl.level} • ${lvl.nome} • ${totalXp} XP`, 430, 488);
 
-    const dateLabel = unlockData ? formatarDataConquista(unlockData.desbloqueadoEm) : formatarDataConquista(Date.now());
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     ctx.font = '600 17px Arial, sans-serif';
     ctx.fillText(dateLabel, 905, 488);
+    return canvas;
+  }
+
+  async function compartilharConquista(conquistaId, formato = 'landscape') {
+    const c = CONQUISTAS_CATALOGO.find(item => item.id === conquistaId);
+    if (!c) return;
+    const canvas = await gerarCardConquistaCanvas(conquistaId, formato);
+    if (!canvas) return;
 
     canvas.toBlob(async (blob) => {
       if (!blob) return;
-      const filename = `darkflix-conquista-${c.id}.png`;
+      const suffix = formato === 'story' ? '-stories' : '';
+      const filename = `darkflix-conquista-${c.id}${suffix}.png`;
       try {
         const file = new File([blob], filename, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -9708,13 +9959,14 @@ const STATE = {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('Card da conquista salvo em PNG! Compartilhe com seus amigos.', 'success');
+      showToast(formato === 'story' ? 'Card Stories 9:16 salvo em PNG! Pronto para postar.' : 'Card da conquista salvo em PNG! Compartilhe com seus amigos.', 'success');
     }, 'image/png');
   }
 
   window.abrirDetalheConquista = abrirDetalheConquista;
   window.fecharDetalheConquista = fecharDetalheConquista;
   window.compartilharConquista = compartilharConquista;
+  window.gerarCardConquistaCanvas = gerarCardConquistaCanvas;
 
   // Helper global para click nos botões de equipar
   window.equiparBadgeClick = (id) => {
