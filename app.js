@@ -6489,6 +6489,7 @@ const STATE = {
     if (STATE.isHost) {
       setupHostLobbyListener(roomCode);
     }
+    registrarWatchPartyConquista(roomCode);
     
     // Atualizar a URL com o código da sala para permitir recarregar a página sem perder a sala
     const newUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
@@ -8390,17 +8391,91 @@ const STATE = {
       raridade: 'prata',
       xp: 50,
       metaProgresso: { label: 'leitura', target: 1, get: (st) => Object.keys(st.books || {}).length }
+    },
+    // --- Watch Party & Canais 24h ---
+    {
+      id: 'sessao_grupo',
+      nome: 'Cinema com Amigos',
+      categoria: 'Watch Party',
+      grupo: 'habitos',
+      descricao: 'Porque assistir junto é sempre melhor! Você estreou uma sessão no Watch Party.',
+      dica: 'Crie ou entre em uma sala do Watch Party.',
+      icone: '🎟️',
+      raridade: 'ouro',
+      xp: 80,
+      metaProgresso: { label: 'sala', target: 1, get: (st) => Object.keys(st.watchParties || {}).length }
+    },
+    {
+      id: 'anfitriao_noite',
+      nome: 'Anfitrião da Noite',
+      categoria: 'Watch Party',
+      grupo: 'habitos',
+      descricao: 'A sala de cinema oficial da turma! Três sessões compartilhadas na conta.',
+      dica: 'Participe de 3 salas diferentes do Watch Party.',
+      icone: '🥂',
+      raridade: 'platina',
+      xp: 120,
+      metaProgresso: { label: 'salas', target: 3, get: (st) => Object.keys(st.watchParties || {}).length }
+    },
+    {
+      id: 'zapeador_24h',
+      nome: 'Zapeador 24h',
+      categoria: 'Canais 24h',
+      grupo: 'habitos',
+      descricao: 'Passando pelos canais ao vivo como um verdadeiro clássico da TV!',
+      dica: 'Assista a 3 canais 24h diferentes por pelo menos 1 minuto cada.',
+      icone: '📡',
+      raridade: 'prata',
+      xp: 50,
+      metaProgresso: { label: 'canais', target: 3, get: (st) => Object.keys(st.channels || {}).length }
+    },
+    // --- Troféus Secretos (??? estilo PlayStation) ---
+    {
+      id: 'secreta_epico',
+      nome: 'Fôlego de Titã',
+      categoria: 'Secreta',
+      grupo: 'filmes',
+      secreta: true,
+      descricao: 'Você encarou um verdadeiro épico do cinema com 3 horas ou mais de duração!',
+      dica: 'Assista a um filme com duração de 180 minutos (3 horas) ou mais.',
+      icone: '🏛️',
+      raridade: 'ouro',
+      xp: 80
+    },
+    {
+      id: 'secreta_ecletico',
+      nome: 'Camaleão do Cinema',
+      categoria: 'Secreta',
+      grupo: 'habitos',
+      secreta: true,
+      descricao: 'Mente aberta! Você explorou 3 gêneros diferentes no mesmo dia.',
+      dica: 'Assista a produções de 3 gêneros diferentes no mesmo dia.',
+      icone: '🎭',
+      raridade: 'ouro',
+      xp: 70
+    },
+    {
+      id: 'secreta_festas',
+      nome: 'Sessão Especial',
+      categoria: 'Secreta',
+      grupo: 'habitos',
+      secreta: true,
+      descricao: 'Nada melhor do que um bom filme em uma data comemorativa inesquecível!',
+      dica: 'Assista algo na DarkFlix no Halloween, Natal ou Ano Novo.',
+      icone: '🎉',
+      raridade: 'platina',
+      xp: 100
     }
   ];
 
-  // Níveis e patentes baseados no XP acumulado (total máximo: 1.500 XP)
+  // Níveis e patentes baseados no XP acumulado (total máximo: 2.000 XP)
   const CONQUISTAS_NIVEIS = [
     { level: 1, minXp: 0, nome: 'Espectador' },
     { level: 2, minXp: 150, nome: 'Cinéfilo' },
-    { level: 3, minXp: 350, nome: 'Crítico' },
-    { level: 4, minXp: 650, nome: 'Maratonista' },
-    { level: 5, minXp: 1000, nome: 'Mestre da Tela' },
-    { level: 6, minXp: 1400, nome: 'Lenda DarkFlix' }
+    { level: 3, minXp: 400, nome: 'Crítico' },
+    { level: 4, minXp: 750, nome: 'Maratonista' },
+    { level: 5, minXp: 1200, nome: 'Mestre da Tela' },
+    { level: 6, minXp: 1750, nome: 'Lenda DarkFlix' }
   ];
 
   // Helper seguro contra XSS em textos dinâmicos dentro de templates HTML
@@ -8432,7 +8507,13 @@ const STATE = {
       terror_noite: `<path d="M60 28c-16 0-27 12-27 27 0 10 5 18 12 22v8c0 3 2 5 5 5h20c3 0 5-2 5-5v-8c7-4 12-12 12-22 0-15-11-27-27-27z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/><ellipse cx="50" cy="56" rx="6" ry="7" fill="${p.bg2}"/><ellipse cx="70" cy="56" rx="6" ry="7" fill="${p.bg2}"/><path d="M56 69l4-6 4 6z" fill="${p.bg2}"/><path d="M50 82v6M57 82v6M64 82v6M71 82v6" stroke="${p.bg2}" stroke-width="2.5" stroke-linecap="round"/>`,
       heroi_acao: `<path d="M34 86l38-38M40 90l-10-10M86 34L48 72" stroke="url(#${uid}_g)" stroke-width="7" stroke-linecap="round"/><path d="M86 86L48 48M80 90l10-10M34 34l38 38" stroke="${p.accent}" stroke-width="5" stroke-linecap="round" opacity="0.9"/><circle cx="60" cy="60" r="7" fill="${p.bg2}" stroke="${p.accent}" stroke-width="2.5"/>`,
       mestre_tempo: `<circle cx="60" cy="62" r="26" fill="${p.bg2}" stroke="url(#${uid}_g)" stroke-width="6"/><path d="M51 28h18M60 28v8" stroke="url(#${uid}_g)" stroke-width="5" stroke-linecap="round"/><path d="M60 62V46M60 62l11 7" stroke="${p.accent}" stroke-width="4.5" stroke-linecap="round"/><circle cx="60" cy="62" r="3.5" fill="#fff"/>`,
-      leitor_sagrado: `<path d="M28 42c11-4 22-4 32 2 10-6 21-6 32-2v40c-11-4-22-4-32 2-10-6-21-6-32-2z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2" stroke-linejoin="round"/><path d="M60 44v40" stroke="${p.bg2}" stroke-width="3"/><path d="M36 53c6-2 12-2 18 0M36 62c6-2 12-2 18 0M66 53c6-2 12-2 18 0M66 62c6-2 12-2 18 0" stroke="${p.bg2}" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>`
+      leitor_sagrado: `<path d="M28 42c11-4 22-4 32 2 10-6 21-6 32-2v40c-11-4-22-4-32 2-10-6-21-6-32-2z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2" stroke-linejoin="round"/><path d="M60 44v40" stroke="${p.bg2}" stroke-width="3"/><path d="M36 53c6-2 12-2 18 0M36 62c6-2 12-2 18 0M66 53c6-2 12-2 18 0M66 62c6-2 12-2 18 0" stroke="${p.bg2}" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>`,
+      sessao_grupo: `<path d="M28 46h64v10a6 6 0 0 0 0 12v10H28V68a6 6 0 0 0 0-12z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/><line x1="48" y1="47" x2="48" y2="77" stroke="${p.bg2}" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="71" cy="57" r="5" fill="${p.bg2}"/><path d="M62 72c0-5 4-8 9-8s9 3 9 8" fill="${p.bg2}"/>`,
+      anfitriao_noite: `<circle cx="44" cy="48" r="10" fill="url(#${uid}_g)"/><circle cx="76" cy="48" r="10" fill="url(#${uid}_g)"/><circle cx="60" cy="42" r="12" fill="#fff"/><path d="M28 80c0-11 7-18 16-18h32c9 0 16 7 16 18z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/>`,
+      zapeador_24h: `<path d="M40 72a28 28 0 0 1 0-34M80 38a28 28 0 0 1 0 34M49 65a16 16 0 0 1 0-20M71 45a16 16 0 0 1 0 20" fill="none" stroke="${p.accent}" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="55" r="7" fill="#fff"/><path d="M60 62v26M48 88h24" stroke="url(#${uid}_g)" stroke-width="5" stroke-linecap="round"/>`,
+      secreta_epico: `<path d="M32 34h56v9H32zM38 43v37M52 43v37M68 43v37M82 43v37M28 80h64v8H28z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2" stroke-linejoin="round"/>`,
+      secreta_ecletico: `<path d="M30 40c10-6 20-6 30 0v26c0 12-10 20-15 20S30 78 30 66z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/><path d="M60 40c10-6 20-6 30 0v26c0 12-10 20-15 20s-15-8-15-20z" fill="${p.accent}" opacity="0.88" stroke="${p.rim3}" stroke-width="2"/><circle cx="41" cy="56" r="3" fill="${p.bg2}"/><circle cx="51" cy="56" r="3" fill="${p.bg2}"/><circle cx="69" cy="56" r="3" fill="${p.bg2}"/><circle cx="79" cy="56" r="3" fill="${p.bg2}"/>`,
+      secreta_festas: `<polygon points="60,26 68,48 92,50 74,64 79,88 60,75 41,88 46,64 28,50 52,48" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="59" r="6" fill="#fff"/>`
     };
     const art = glyphs[c.id] || `<polygon points="60,28 69,48 91,51 75,66 79,88 60,77 41,88 45,66 29,51 51,48" fill="url(#${uid}_g)"/>`;
 
@@ -8460,7 +8541,30 @@ const STATE = {
     </svg>`;
   }
 
-  function renderVisualMedalha(c) {
+  // Emblema misterioso para Troféus Secretos bloqueados
+  function obterSvgSecretaOculta() {
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Troféu Secreto">
+      <defs>
+        <radialGradient id="dfx_sec_bg" cx="35%" cy="28%" r="78%">
+          <stop offset="0%" stop-color="#3b0764"/>
+          <stop offset="100%" stop-color="#0b0614"/>
+        </radialGradient>
+        <linearGradient id="dfx_sec_rim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f3e8ff"/>
+          <stop offset="50%" stop-color="#a855f7"/>
+          <stop offset="100%" stop-color="#3b0764"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="57" fill="url(#dfx_sec_bg)" stroke="url(#dfx_sec_rim)" stroke-width="5"/>
+      <circle cx="60" cy="60" r="48" fill="none" stroke="#d8b4fe" stroke-width="1.2" stroke-dasharray="4 5" opacity="0.5"/>
+      <text x="60" y="79" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="60" font-weight="900" fill="#e9d5ff">?</text>
+    </svg>`;
+  }
+
+  function renderVisualMedalha(c, isUnlocked = true) {
+    if (c.secreta && !isUnlocked) {
+      return `<div class="badge-emblem-3d raridade-${c.raridade}">${obterSvgSecretaOculta()}</div>`;
+    }
     if (c.imagem) {
       return `<img src="${c.imagem}" alt="${escapeHtmlAch(c.nome)}">`;
     }
@@ -8562,12 +8666,17 @@ const STATE = {
       if (icon) icon.style.display = 'none';
       if (emblem) { emblem.innerHTML = obterSvgEmblema(c); emblem.style.display = 'flex'; }
     }
+    const toastLabel = document.getElementById('achievement-toast-label');
+    if (toastLabel) {
+      toastLabel.textContent = c.secreta ? '🔓 TROFÉU SECRETO REVELADO!' : 'CONQUISTA DESBLOQUEADA!';
+    }
     if (title) title.textContent = c.nome;
     if (desc) desc.textContent = c.descricao;
     if (xp) xp.textContent = `+${c.xp} XP (${c.raridade.toUpperCase()})`;
 
-    toast.classList.remove('toast-hide', 'toast-platina', 'toast-ouro', 'toast-prata');
+    toast.classList.remove('toast-hide', 'toast-platina', 'toast-ouro', 'toast-prata', 'toast-secreta');
     toast.classList.add(`toast-${c.raridade}`);
+    if (c.secreta) toast.classList.add('toast-secreta');
     toast.style.display = 'flex';
 
     // Reiniciar barra regressiva de tempo e disparar faíscas metálicas
@@ -8657,8 +8766,10 @@ const STATE = {
       episodes: {},
       animes: {},
       genres: {},
+      dailyGenres: {},
       books: {},
       channels: {},
+      watchParties: {},
       nightSessions: 0,
       totalMinutes: 0,
       maxStreak: 0,
@@ -8676,8 +8787,10 @@ const STATE = {
       episodes: (raw.episodes && typeof raw.episodes === 'object') ? { ...raw.episodes } : {},
       animes: (raw.animes && typeof raw.animes === 'object') ? { ...raw.animes } : {},
       genres: (raw.genres && typeof raw.genres === 'object') ? { ...raw.genres } : {},
+      dailyGenres: (raw.dailyGenres && typeof raw.dailyGenres === 'object') ? { ...raw.dailyGenres } : {},
       books: (raw.books && typeof raw.books === 'object') ? { ...raw.books } : {},
       channels: (raw.channels && typeof raw.channels === 'object') ? { ...raw.channels } : {},
+      watchParties: (raw.watchParties && typeof raw.watchParties === 'object') ? { ...raw.watchParties } : {},
       nightSessions: Number(raw.nightSessions) || 0,
       totalMinutes: Number(raw.totalMinutes) || 0,
       maxStreak: Number(raw.maxStreak) || 0,
@@ -8695,14 +8808,20 @@ const STATE = {
     } catch (e) {}
     const a = normalizarStats(localStats);
     const b = normalizarStats(p && p.achievement_stats);
+    const mergedDaily = { ...a.dailyGenres };
+    Object.keys(b.dailyGenres || {}).forEach(day => {
+      mergedDaily[day] = { ...(mergedDaily[day] || {}), ...(b.dailyGenres[day] || {}) };
+    });
     return {
       movies: { ...a.movies, ...b.movies },
       series: { ...a.series, ...b.series },
       episodes: { ...a.episodes, ...b.episodes },
       animes: { ...a.animes, ...b.animes },
       genres: { ...a.genres, ...b.genres },
+      dailyGenres: mergedDaily,
       books: { ...a.books, ...b.books },
       channels: { ...a.channels, ...b.channels },
+      watchParties: { ...a.watchParties, ...b.watchParties },
       nightSessions: Math.max(a.nightSessions, b.nightSessions),
       totalMinutes: Math.max(a.totalMinutes, b.totalMinutes),
       maxStreak: Math.max(a.maxStreak, b.maxStreak),
@@ -8810,10 +8929,39 @@ const STATE = {
     if (meta && Array.isArray(meta.genre_ids)) meta.genre_ids.forEach(id => genreIds.push(Number(id)));
     if (stats && genreIds.length > 0) {
       stats.genres = stats.genres || {};
-      genreIds.forEach(gid => { if (gid) stats.genres[gid] = Date.now(); });
+      stats.dailyGenres = stats.dailyGenres || {};
+      const nowD = new Date();
+      const dayKey = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+      stats.dailyGenres[dayKey] = stats.dailyGenres[dayKey] || {};
+      genreIds.forEach(gid => {
+        if (gid) {
+          stats.genres[gid] = Date.now();
+          if (!silent) stats.dailyGenres[dayKey][gid] = Date.now();
+        }
+      });
+      if (!silent && Object.keys(stats.dailyGenres[dayKey]).length >= 3) {
+        desbloquearConquista('secreta_ecletico', null, opts);
+      }
     }
     if (genreIds.includes(27)) desbloquearConquista('terror_noite', null, opts);
     if (genreIds.includes(28) || genreIds.includes(10759)) desbloquearConquista('heroi_acao', null, opts);
+
+    // Secreta: Fôlego de Titã (filme com 180 min / 3 horas ou mais)
+    const runtimeMin = Number((meta && meta.runtime) || item.runtime || 0);
+    if (item.type === 'movie' && runtimeMin >= 180) {
+      desbloquearConquista('secreta_epico', null, opts);
+    }
+
+    // Secreta: Sessão Especial (Halloween 31/10, Natal 24-25/12, Ano Novo 31/12-01/01)
+    if (!silent) {
+      const today = new Date();
+      const mm = today.getMonth() + 1;
+      const dd = today.getDate();
+      const isHoliday = (mm === 10 && dd === 31) || (mm === 12 && (dd === 24 || dd === 25 || dd === 31)) || (mm === 1 && dd === 1);
+      if (isHoliday) {
+        desbloquearConquista('secreta_festas', null, opts);
+      }
+    }
   }
 
   function avaliarMarcosPorStats(stats, silent = false) {
@@ -8823,6 +8971,8 @@ const STATE = {
     const epCount = Object.keys(stats.episodes || {}).length;
     const animeCount = Object.keys(stats.animes || {}).length;
     const bookCount = Object.keys(stats.books || {}).length;
+    const channelCount = Object.keys(stats.channels || {}).length;
+    const wpCount = Object.keys(stats.watchParties || {}).length;
     const totalMinutes = Number(stats.totalMinutes) || 0;
 
     if (movieCount >= 1) desbloquearConquista('primeira_sessao', null, opts);
@@ -8833,6 +8983,9 @@ const STATE = {
     if (movieCount >= 1 && seriesCount >= 1 && animeCount >= 1) desbloquearConquista('explorador_darkflix', null, opts);
     if (totalMinutes >= 60) desbloquearConquista('mestre_tempo', null, opts);
     if (bookCount >= 1) desbloquearConquista('leitor_sagrado', null, opts);
+    if (wpCount >= 1) desbloquearConquista('sessao_grupo', null, opts);
+    if (wpCount >= 3) desbloquearConquista('anfitriao_noite', null, opts);
+    if (channelCount >= 3) desbloquearConquista('zapeador_24h', null, opts);
   }
 
   // Avaliação principal chamada a partir de 30s de reprodução real no player
@@ -8946,7 +9099,21 @@ const STATE = {
     if (!stats.channels[key]) {
       stats.channels[key] = Date.now();
       salvarStatsPerfil(stats, profileId);
+      avaliarMarcosPorStats(stats, false);
     }
+  }
+
+  function registrarWatchPartyConquista(roomCode) {
+    const profileId = getProfileIdSeguro();
+    if (!profileId || profileId === 'default') return;
+    const stats = obterStatsPerfil(profileId);
+    stats.watchParties = stats.watchParties || {};
+    const key = String(roomCode || `room_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+    if (!stats.watchParties[key]) {
+      stats.watchParties[key] = Date.now();
+      salvarStatsPerfil(stats, profileId);
+    }
+    avaliarMarcosPorStats(stats, false);
   }
 
   // Sincronização retroativa com o histórico "Continuar Assistindo" do perfil
@@ -9151,13 +9318,13 @@ const STATE = {
     if (ouroEl) ouroEl.textContent = `🥇 Ouro: ${tierUnlocked.ouro} / ${tierTotals.ouro}`;
     if (prataEl) prataEl.textContent = `🥈 Prata: ${tierUnlocked.prata} / ${tierTotals.prata}`;
 
-    // Destaque dinâmico: próxima relíquia mais perto de desbloquear
+    // Destaque dinâmico: próxima relíquia mais perto de desbloquear (ignora troféus secretos para não dar spoiler!)
     const spotlightEl = document.getElementById('achievements-next-spotlight');
     if (spotlightEl) {
       let bestNext = null;
       let bestPct = -1;
       CONQUISTAS_CATALOGO.forEach(c => {
-        if (achievements[c.id]) return;
+        if (achievements[c.id] || c.secreta) return;
         if (c.metaProgresso) {
           const cur = Math.min(c.metaProgresso.target, Math.max(0, c.metaProgresso.get(stats) || 0));
           const pct = cur / c.metaProgresso.target;
@@ -9165,7 +9332,7 @@ const STATE = {
         }
       });
       if (!bestNext) {
-        const firstLocked = CONQUISTAS_CATALOGO.find(c => !achievements[c.id]);
+        const firstLocked = CONQUISTAS_CATALOGO.find(c => !achievements[c.id] && !c.secreta);
         if (firstLocked) bestNext = { c: firstLocked, cur: 0, target: 1, label: 'objetivo' };
       }
       if (bestNext) {
@@ -9225,6 +9392,7 @@ const STATE = {
       const isUnlocked = !!achievements[c.id];
       if (activeFilter === 'desbloqueadas') return isUnlocked;
       if (activeFilter === 'bloqueadas') return !isUnlocked;
+      if (activeFilter === 'secretas') return !!c.secreta;
       if (activeFilter === 'filmes' || activeFilter === 'series' || activeFilter === 'animacao' || activeFilter === 'habitos') {
         return c.grupo === activeFilter;
       }
@@ -9240,10 +9408,11 @@ const STATE = {
         const unlockData = achievements[c.id];
         const isUnlocked = !!unlockData;
         const isEquipped = equippedId === c.id;
+        const isHiddenSecret = !!c.secreta && !isUnlocked;
         const unlockedDateStr = isUnlocked ? formatarDataConquista(unlockData.desbloqueadoEm) : '';
 
         let progressHtml = '';
-        if (!isUnlocked && c.metaProgresso) {
+        if (!isUnlocked && !isHiddenSecret && c.metaProgresso) {
           const curVal = Math.min(c.metaProgresso.target, Math.max(0, c.metaProgresso.get(stats) || 0));
           const pct = Math.min(100, Math.round((curVal / c.metaProgresso.target) * 100));
           progressHtml = `
@@ -9259,17 +9428,22 @@ const STATE = {
           `;
         }
 
-        const badgeVisualHtml = renderVisualMedalha(c);
+        const badgeVisualHtml = renderVisualMedalha(c, isUnlocked);
+        const displayName = isHiddenSecret ? 'Troféu Secreto' : c.nome;
+        const displayDesc = isHiddenSecret ? 'Esta relíquia está oculta. Continue explorando a DarkFlix para revelá-la!' : c.descricao;
+        const displayCat = c.secreta ? (isUnlocked ? '🔓 Secreta' : '🔮 Secreta') : c.categoria;
+        const displayHint = isHiddenSecret ? '??? (Descubra assistindo à DarkFlix)' : c.dica;
+        const extraSecretClass = c.secreta ? (isUnlocked ? ' secreta-revelada' : ' secreta-oculta') : '';
 
         cardsHtml += `
-          <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'} raridade-${c.raridade}" onclick="window.abrirDetalheConquista('${c.id}')">
-            <span class="achievement-category-tag">${escapeHtmlAch(c.categoria)}</span>
+          <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'} raridade-${c.raridade}${extraSecretClass}" onclick="window.abrirDetalheConquista('${c.id}')">
+            <span class="achievement-category-tag">${escapeHtmlAch(displayCat)}</span>
             <span class="achievement-rarity ${c.raridade}">${c.raridade}</span>
             <div class="badge-visual">
               ${badgeVisualHtml}
             </div>
-            <h4 class="achievement-name">${escapeHtmlAch(c.nome)}</h4>
-            <p class="achievement-description">${escapeHtmlAch(c.descricao)}</p>
+            <h4 class="achievement-name">${escapeHtmlAch(displayName)}</h4>
+            <p class="achievement-description">${escapeHtmlAch(displayDesc)}</p>
             ${isUnlocked && unlockedDateStr ? `<div class="achievement-unlocked-date">✓ Desbloqueada em ${unlockedDateStr} • +${c.xp} XP</div>` : ''}
             ${progressHtml}
             ${isUnlocked ? `
@@ -9278,10 +9452,10 @@ const STATE = {
               </button>
             ` : `
               <div class="achievement-hint">
-                <strong>Como desbloquear:</strong> ${escapeHtmlAch(c.dica)}
+                <strong>${isHiddenSecret ? 'Misteriosa:' : 'Como desbloquear:'}</strong> ${escapeHtmlAch(displayHint)}
               </div>
             `}
-            <div class="ach-card-hint-cta">Clique para ver detalhes${isUnlocked ? ' e compartilhar' : ''}</div>
+            <div class="ach-card-hint-cta">${isHiddenSecret ? 'Conquista secreta oculta' : `Clique para ver detalhes${isUnlocked ? ' e compartilhar' : ''}`}</div>
           </div>
         `;
       });
@@ -9348,20 +9522,26 @@ const STATE = {
     const equipBtn = document.getElementById('ach-detail-equip-btn');
     const shareBtn = document.getElementById('ach-detail-share-btn');
 
-    if (aura) aura.className = `ach-detail-aura ${c.raridade}`;
+    const isHiddenSecret = !!c.secreta && !isUnlocked;
+
+    if (aura) aura.className = `ach-detail-aura ${isHiddenSecret ? 'secreta' : c.raridade}`;
     if (medal) {
-      medal.className = `ach-detail-medal ${c.raridade}${isUnlocked ? '' : ' locked'}`;
-      medal.innerHTML = c.imagem ? `<img src="${c.imagem}" alt="${escapeHtmlAch(c.nome)}">` : obterSvgEmblema(c);
+      medal.className = `ach-detail-medal ${c.raridade}${isUnlocked ? '' : ' locked'}${isHiddenSecret ? ' secreta-oculta' : ''}`;
+      medal.innerHTML = isHiddenSecret
+        ? obterSvgSecretaOculta()
+        : (c.imagem ? `<img src="${c.imagem}" alt="${escapeHtmlAch(c.nome)}">` : obterSvgEmblema(c));
     }
-    if (cat) cat.textContent = c.categoria;
+    if (cat) cat.textContent = c.secreta ? (isUnlocked ? '🔓 Secreta' : '🔮 Secreta') : c.categoria;
     if (rar) { rar.className = `achievement-rarity ${c.raridade}`; rar.textContent = c.raridade; }
     if (xp) xp.textContent = `+${c.xp} XP`;
-    if (title) title.textContent = c.nome;
-    if (desc) desc.textContent = c.descricao;
+    if (title) title.textContent = isHiddenSecret ? 'Troféu Secreto' : c.nome;
+    if (desc) desc.textContent = isHiddenSecret ? 'Esta conquista está oculta! Continue assistindo e explorando a DarkFlix para revelá-la.' : c.descricao;
 
     if (status) {
       if (isUnlocked) {
         status.innerHTML = `<div class="achievement-unlocked-date" style="margin:0;font-size:0.78rem;">✓ Desbloqueada em ${formatarDataConquista(unlockData.desbloqueadoEm)}</div>`;
+      } else if (isHiddenSecret) {
+        status.innerHTML = `<div class="achievement-hint" style="color:#d8b4fe;border-color:rgba(168,85,247,0.4);background:rgba(168,85,247,0.1);"><strong>Misteriosa:</strong> ??? (Revele descobrindo como desbloquear)</div>`;
       } else if (c.metaProgresso) {
         const cur = Math.min(c.metaProgresso.target, Math.max(0, c.metaProgresso.get(stats) || 0));
         const pct = Math.min(100, Math.round((cur / c.metaProgresso.target) * 100));
