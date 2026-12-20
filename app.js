@@ -8142,12 +8142,13 @@ const STATE = {
     backdrop.innerHTML = gridHtml;
   }
 
-  // ============ SISTEMA DE CONQUISTAS & INSÍGNIAS (TROPHY & BADGES SYSTEM) ============
+  // ============ SISTEMA DE CONQUISTAS & INSÍGNIAS (TROPHY & BADGES SYSTEM v2) ============
   const CONQUISTAS_CATALOGO = [
     {
       id: 'stranger_phone',
       nome: 'Detetive de Hawkins',
       categoria: 'Stranger Things',
+      grupo: 'series',
       descricao: 'Descubra a verdade sobre o desaparecimento e conecte-se com o outro lado.',
       dica: 'Assista a episódios de Stranger Things no catálogo.',
       imagem: 'assets/badges/stranger_phone.jpg',
@@ -8159,19 +8160,22 @@ const STATE = {
       id: 'demogorgon',
       nome: 'Pesadelo do Mundo Invertido',
       categoria: 'Stranger Things',
+      grupo: 'series',
       descricao: 'Encare de frente a criatura mais aterrorizante da dimensão paralela.',
-      dica: 'Maratone episódios de Stranger Things sem fechar o player.',
+      dica: 'Assista a 3 episódios seguidos de Stranger Things sem fechar o player.',
       imagem: 'assets/badges/demogorgon.jpg',
       raridade: 'platina',
       xp: 100,
-      tmdbId: 66732
+      tmdbId: 66732,
+      metaProgresso: { label: 'episódios seguidos', target: 3, get: (st) => (STATE.sessionSeriesStreaks && STATE.sessionSeriesStreaks[66732]) || st.strangerStreakMax || 0 }
     },
     {
       id: 'coruja_noturna',
       nome: 'Coruja Noturna',
       categoria: 'Hábitos',
+      grupo: 'habitos',
       descricao: 'Os melhores segredos do cinema são revelados quando a cidade inteira dorme.',
-      dica: 'Assista a um filme ou série entre 02h e 05h da madrugada.',
+      dica: 'Assista a um filme, série ou desenho entre 02h e 05h da madrugada.',
       imagem: 'assets/badges/coruja_noturna.jpg',
       raridade: 'prata',
       xp: 25
@@ -8179,9 +8183,10 @@ const STATE = {
     {
       id: 'tunel_tempo',
       nome: 'Túnel do Tempo',
-      categoria: 'Exploração',
+      categoria: 'Clássicos',
+      grupo: 'filmes',
       descricao: 'Uma viagem nostálgica à era de ouro do cinema em fita magnética.',
-      dica: 'Assista a uma produção lançada antes de 1980.',
+      dica: 'Assista a um filme, série ou desenho lançado antes de 1980.',
       imagem: 'assets/badges/tunel_tempo.jpg',
       raridade: 'ouro',
       xp: 50
@@ -8190,16 +8195,19 @@ const STATE = {
       id: 'maratona',
       nome: 'Ainda Está Assistindo?',
       categoria: 'Hábitos',
+      grupo: 'habitos',
       descricao: 'O sofá virou seu trono e a pipoca nunca acaba! Maratonista de elite.',
       dica: 'Assista a 5 episódios consecutivos sem sair do player.',
       imagem: 'assets/badges/maratona.jpg',
       raridade: 'ouro',
-      xp: 50
+      xp: 50,
+      metaProgresso: { label: 'episódios seguidos', target: 5, get: (st) => Math.max(STATE.sessionConsecutiveEpisodes || 0, st.maxStreak || 0) }
     },
     {
       id: 'composto_v',
       nome: 'Composto V',
       categoria: 'The Boys',
+      grupo: 'series',
       descricao: 'Você sobreviveu à dose do soro azul neon mais perigoso da Vought!',
       dica: 'Assista à série The Boys no catálogo.',
       imagem: 'assets/badges/composto_v.jpg',
@@ -8211,6 +8219,7 @@ const STATE = {
       id: 'heisenberg',
       nome: 'O Químico Lendário',
       categoria: 'Breaking Bad',
+      grupo: 'series',
       descricao: 'Diga meu nome! Você testemunhou a ascensão do maior império do deserto.',
       dica: 'Assista à série Breaking Bad no catálogo.',
       imagem: 'assets/badges/heisenberg.jpg',
@@ -8222,6 +8231,7 @@ const STATE = {
       id: 'armadura_ouro',
       nome: 'Cavaleiro de Ouro',
       categoria: 'Saint Seiya',
+      grupo: 'animacao',
       descricao: 'Eleve seu cosmo até o infinito e vista a sagrada Armadura de Ouro!',
       dica: 'Assista ou leia Saint Seiya (Cavaleiros do Zodíaco).',
       imagem: 'assets/badges/armadura_ouro.jpg',
@@ -8232,6 +8242,7 @@ const STATE = {
       id: 'esfera_dragao',
       nome: 'Guerreiro Z Lendário',
       categoria: 'Desenhos & Animes',
+      grupo: 'animacao',
       descricao: 'Reúna as 7 Esferas e desperte o poder dos maiores animes e desenhos da galáxia!',
       dica: 'Assista a qualquer anime ou desenho animado do catálogo.',
       imagem: 'assets/badges/esfera_dragao.jpg',
@@ -8242,13 +8253,128 @@ const STATE = {
       id: 'estreia_cinema',
       nome: 'Na Crista da Onda',
       categoria: 'Lançamentos',
-      descricao: 'Sempre na frente! Você assistiu a uma das grandes estreias e lançamentos do ano.',
-      dica: 'Assista a qualquer filme lançamento recente (a partir de 2024).',
+      grupo: 'filmes',
+      descricao: 'Sempre na frente! Você assistiu a uma das grandes estreias e lançamentos recentes.',
+      dica: 'Assista a qualquer filme ou série lançamento recente (a partir de 2024).',
       imagem: 'assets/badges/estreia_cinema.jpg',
       raridade: 'ouro',
       xp: 50
+    },
+    // --- Conquistas de Marco (baseadas no histórico real de filmes, séries e desenhos) ---
+    {
+      id: 'primeira_sessao',
+      nome: 'Luz, Câmera, Ação!',
+      categoria: 'Filmes',
+      grupo: 'filmes',
+      descricao: 'Sua primeira sessão de cinema na DarkFlix. Prepare a pipoca!',
+      dica: 'Assista ao seu primeiro filme no catálogo.',
+      icone: '🎬',
+      raridade: 'prata',
+      xp: 25,
+      metaProgresso: { label: 'filme', target: 1, get: (st) => Object.keys(st.movies || {}).length }
+    },
+    {
+      id: 'cinefilo_5',
+      nome: 'Cinéfilo de Carteirinha',
+      categoria: 'Filmes',
+      grupo: 'filmes',
+      descricao: 'Cinco histórias diferentes na bagagem. O cinema já corre nas suas veias!',
+      dica: 'Assista a 5 filmes diferentes no catálogo.',
+      icone: '🍿',
+      raridade: 'ouro',
+      xp: 75,
+      metaProgresso: { label: 'filmes', target: 5, get: (st) => Object.keys(st.movies || {}).length }
+    },
+    {
+      id: 'viciado_series',
+      nome: 'Maratonista de Séries',
+      categoria: 'Séries',
+      grupo: 'series',
+      descricao: 'Você não resiste a um bom suspense de fim de episódio.',
+      dica: 'Assista a 3 séries diferentes no catálogo.',
+      icone: '📺',
+      raridade: 'ouro',
+      xp: 75,
+      metaProgresso: { label: 'séries', target: 3, get: (st) => Object.keys(st.series || {}).length }
+    },
+    {
+      id: 'mestre_episodios',
+      nome: 'Mestre das Temporadas',
+      categoria: 'Séries',
+      grupo: 'series',
+      descricao: 'Dez episódios assistidos! Já pode dar spoiler com responsabilidade.',
+      dica: 'Assista a 10 episódios diferentes de séries ou animes.',
+      icone: '🔥',
+      raridade: 'platina',
+      xp: 120,
+      metaProgresso: { label: 'episódios', target: 10, get: (st) => Object.keys(st.episodes || {}).length }
+    },
+    {
+      id: 'universo_animado',
+      nome: 'Fã de Desenhos & Animes',
+      categoria: 'Desenhos & Animes',
+      grupo: 'animacao',
+      descricao: 'Do Japão aos clássicos da infância: a animação nunca sai de moda!',
+      dica: 'Assista a 3 animes ou desenhos animados diferentes.',
+      icone: '⚡',
+      raridade: 'ouro',
+      xp: 75,
+      metaProgresso: { label: 'animes/desenhos', target: 3, get: (st) => Object.keys(st.animes || {}).length }
+    },
+    {
+      id: 'explorador_darkflix',
+      nome: 'Explorador DarkFlix',
+      categoria: 'Exploração',
+      grupo: 'habitos',
+      descricao: 'Domínio completo do catálogo: filme, série e desenho/anime!',
+      dica: 'Assista a pelo menos 1 filme, 1 série e 1 anime/desenho.',
+      icone: '👑',
+      raridade: 'platina',
+      xp: 150,
+      metaProgresso: {
+        label: 'formatos',
+        target: 3,
+        get: (st) =>
+          (Object.keys(st.movies || {}).length > 0 ? 1 : 0) +
+          (Object.keys(st.series || {}).length > 0 ? 1 : 0) +
+          (Object.keys(st.animes || {}).length > 0 ? 1 : 0)
+      }
     }
   ];
+
+  // Níveis e patentes baseados no XP acumulado
+  const CONQUISTAS_NIVEIS = [
+    { level: 1, minXp: 0, nome: 'Espectador' },
+    { level: 2, minXp: 150, nome: 'Cinéfilo' },
+    { level: 3, minXp: 350, nome: 'Crítico' },
+    { level: 4, minXp: 600, nome: 'Maratonista' },
+    { level: 5, minXp: 900, nome: 'Mestre da Tela' },
+    { level: 6, minXp: 1150, nome: 'Lenda DarkFlix' }
+  ];
+
+  function calcularNivelConquistas(totalXp) {
+    let current = CONQUISTAS_NIVEIS[0];
+    let next = CONQUISTAS_NIVEIS[1] || null;
+    for (let i = 0; i < CONQUISTAS_NIVEIS.length; i++) {
+      if (totalXp >= CONQUISTAS_NIVEIS[i].minXp) {
+        current = CONQUISTAS_NIVEIS[i];
+        next = CONQUISTAS_NIVEIS[i + 1] || null;
+      }
+    }
+    if (!next) {
+      return { level: current.level, nome: current.nome, percent: 100, text: `Nível máximo atingido (${totalXp} XP)` };
+    }
+    const span = Math.max(1, next.minXp - current.minXp);
+    const done = Math.max(0, totalXp - current.minXp);
+    const percent = Math.min(100, Math.round((done / span) * 100));
+    const missing = Math.max(0, next.minXp - totalXp);
+    return {
+      level: current.level,
+      nome: current.nome,
+      percent,
+      text: `${missing} XP para o Nível ${next.level} (${next.nome})`
+    };
+  }
 
   // Som suave e elegante sintetizado via Web Audio API (estilo PlayStation 5)
   function tocarSomConquista() {
@@ -8288,21 +8414,39 @@ const STATE = {
     }
   }
 
-  // Notificação flutuante de conquista (estilo PS5 / Xbox)
+  // Fila de notificações flutuantes (impede que conquistas simultâneas se sobrescrevam)
+  const achievementToastQueue = [];
+  let achievementToastShowing = false;
   let achievementToastTimeout = null;
-  function dispararNotificacaoConquista(conquistaId) {
+
+  function mostrarProximoToastConquista() {
+    if (achievementToastShowing || achievementToastQueue.length === 0) return;
+
+    const conquistaId = achievementToastQueue.shift();
     const c = CONQUISTAS_CATALOGO.find(item => item.id === conquistaId);
-    if (!c) return;
+    if (!c) {
+      mostrarProximoToastConquista();
+      return;
+    }
 
     const toast = document.getElementById('achievement-toast');
     if (!toast) return;
 
+    achievementToastShowing = true;
+
     const icon = document.getElementById('achievement-toast-icon');
+    const emblem = document.getElementById('achievement-toast-emblem');
     const title = document.getElementById('achievement-toast-title');
     const desc = document.getElementById('achievement-toast-desc');
     const xp = document.getElementById('achievement-toast-xp');
 
-    if (icon) icon.src = c.imagem;
+    if (c.imagem) {
+      if (icon) { icon.src = c.imagem; icon.style.display = 'block'; }
+      if (emblem) emblem.style.display = 'none';
+    } else {
+      if (icon) icon.style.display = 'none';
+      if (emblem) { emblem.textContent = c.icone || '🏆'; emblem.style.display = 'flex'; }
+    }
     if (title) title.textContent = c.nome;
     if (desc) desc.textContent = c.descricao;
     if (xp) xp.textContent = `+${c.xp} XP (${c.raridade.toUpperCase()})`;
@@ -8321,91 +8465,450 @@ const STATE = {
       setTimeout(() => {
         toast.style.display = 'none';
         toast.classList.remove('toast-hide');
-      }, 450);
-    }, 6000);
+        achievementToastShowing = false;
+        mostrarProximoToastConquista();
+      }, 420);
+    }, 5200);
 
     toast.onclick = () => {
+      if (achievementToastTimeout) clearTimeout(achievementToastTimeout);
       toast.style.display = 'none';
+      toast.classList.remove('toast-hide');
+      achievementToastShowing = false;
       abrirModalConquistas();
     };
   }
 
-  // Obter conquistas do perfil atual
-  function obterConquistasPerfil(profileId) {
-    const p = profileId && STATE.allProfiles ? STATE.allProfiles[profileId] : (STATE.currentProfile || {});
-    const fallbackKey = `darkflix_achievements_${p.id || 'default'}`;
-    let localData = {};
-    try {
-      localData = JSON.parse(localStorage.getItem(fallbackKey)) || {};
-    } catch(e) {}
-
-    return (p.achievements && Object.keys(p.achievements).length > 0) ? p.achievements : localData;
+  function dispararNotificacaoConquista(conquistaId) {
+    if (!achievementToastQueue.includes(conquistaId)) {
+      achievementToastQueue.push(conquistaId);
+    }
+    mostrarProximoToastConquista();
   }
 
+  // ---------- Merge seguro de conquistas e estatísticas (Firebase + localStorage) ----------
+  function getProfileIdSeguro(profileId = null) {
+    return profileId || (STATE.currentProfile && STATE.currentProfile.id) || localStorage.getItem('darkflix_active_profile_id') || 'default';
+  }
+
+  function obterConquistasPerfil(profileId) {
+    const pid = getProfileIdSeguro(profileId);
+    const p = (STATE.allProfiles && STATE.allProfiles[pid]) || ((STATE.currentProfile && STATE.currentProfile.id === pid) ? STATE.currentProfile : {});
+    let localData = {};
+    try {
+      localData = JSON.parse(localStorage.getItem(`darkflix_achievements_${pid}`)) || {};
+    } catch (e) {}
+    const cloudData = (p && p.achievements && typeof p.achievements === 'object') ? p.achievements : {};
+
+    // União segura: nunca perde conquistas desbloqueadas offline ou em outro aparelho
+    const merged = { ...localData };
+    Object.keys(cloudData).forEach(k => {
+      if (!merged[k]) {
+        merged[k] = cloudData[k];
+      } else {
+        const lt = merged[k].desbloqueadoEm || Infinity;
+        const ct = cloudData[k].desbloqueadoEm || Infinity;
+        merged[k] = { desbloqueadoEm: Math.min(lt, ct) };
+      }
+    });
+    return merged;
+  }
+
+  function criarStatsVazios() {
+    return {
+      movies: {},
+      series: {},
+      episodes: {},
+      animes: {},
+      books: {},
+      channels: {},
+      nightSessions: 0,
+      totalMinutes: 0,
+      maxStreak: 0,
+      strangerStreakMax: 0,
+      lastUpdated: Date.now()
+    };
+  }
+
+  function normalizarStats(raw) {
+    const base = criarStatsVazios();
+    if (!raw || typeof raw !== 'object') return base;
+    return {
+      movies: (raw.movies && typeof raw.movies === 'object') ? { ...raw.movies } : {},
+      series: (raw.series && typeof raw.series === 'object') ? { ...raw.series } : {},
+      episodes: (raw.episodes && typeof raw.episodes === 'object') ? { ...raw.episodes } : {},
+      animes: (raw.animes && typeof raw.animes === 'object') ? { ...raw.animes } : {},
+      books: (raw.books && typeof raw.books === 'object') ? { ...raw.books } : {},
+      channels: (raw.channels && typeof raw.channels === 'object') ? { ...raw.channels } : {},
+      nightSessions: Number(raw.nightSessions) || 0,
+      totalMinutes: Number(raw.totalMinutes) || 0,
+      maxStreak: Number(raw.maxStreak) || 0,
+      strangerStreakMax: Number(raw.strangerStreakMax) || 0,
+      lastUpdated: Number(raw.lastUpdated) || Date.now()
+    };
+  }
+
+  function obterStatsPerfil(profileId) {
+    const pid = getProfileIdSeguro(profileId);
+    const p = (STATE.allProfiles && STATE.allProfiles[pid]) || ((STATE.currentProfile && STATE.currentProfile.id === pid) ? STATE.currentProfile : {});
+    let localStats = null;
+    try {
+      localStats = JSON.parse(localStorage.getItem(`darkflix_ach_stats_${pid}`));
+    } catch (e) {}
+    const a = normalizarStats(localStats);
+    const b = normalizarStats(p && p.achievement_stats);
+    return {
+      movies: { ...a.movies, ...b.movies },
+      series: { ...a.series, ...b.series },
+      episodes: { ...a.episodes, ...b.episodes },
+      animes: { ...a.animes, ...b.animes },
+      books: { ...a.books, ...b.books },
+      channels: { ...a.channels, ...b.channels },
+      nightSessions: Math.max(a.nightSessions, b.nightSessions),
+      totalMinutes: Math.max(a.totalMinutes, b.totalMinutes),
+      maxStreak: Math.max(a.maxStreak, b.maxStreak),
+      strangerStreakMax: Math.max(a.strangerStreakMax, b.strangerStreakMax),
+      lastUpdated: Math.max(a.lastUpdated, b.lastUpdated)
+    };
+  }
+
+  async function salvarStatsPerfil(stats, profileId = null) {
+    const pid = getProfileIdSeguro(profileId);
+    if (!pid || pid === 'default') return;
+    stats.lastUpdated = Date.now();
+    try {
+      localStorage.setItem(`darkflix_ach_stats_${pid}`, JSON.stringify(stats));
+    } catch (e) {}
+    if (STATE.allProfiles && STATE.allProfiles[pid]) {
+      STATE.allProfiles[pid].achievement_stats = stats;
+    }
+    if (STATE.currentProfile && STATE.currentProfile.id === pid) {
+      STATE.currentProfile.achievement_stats = stats;
+    }
+    if (STATE.currentUser && pid !== 'demo') {
+      try {
+        await set(ref(db, `users/${STATE.currentUser.uid}/profiles/${pid}/achievement_stats`), stats);
+      } catch (err) {
+        console.warn("Falha ao salvar estatísticas de conquistas no Firebase:", err);
+      }
+    }
+  }
+
+  // ---------- Detecção Inteligente de Franquias, Gêneros, Animes e Datas ----------
+  const ANIMATION_KEYWORDS_RE = /\b(dragon ball|naruto|boruto|one piece|bleach|demon slayer|kimetsu|jujutsu kaisen|attack on titan|shingeki|my hero academia|boku no hero|hunter x hunter|death note|fullmetal|pokemon|pokémon|yu-gi-oh|cavaleiros do zod|saint seiya|turma da m[oô]nica|aranhaverso|super mario|bob esponja|hora de aventura|rick and morty|simpsons|family guy|gravity falls|scooby-doo|pica-pau|ben 10|steven universe|avatar:\s*(a lenda de aang|the last airbender)|arcane|invincible|invenc[ií]vel|solo leveling|spy x family|chainsaw man|blue lock|haikyu|frieren|tokyo revengers|black clover|fairy tail|inuyasha|digimon|bakugan|beyblade|chaves animado|peppa|bluey|frozen|toy story|shrek|meu malvado favorito|minions|divertida mente|encanto|moana|kung fu panda|como treinar o seu drag[aã]o|zootopia|wall-e|procurando nemo|os incr[ií]veis|spider-verse)\b/i;
+  const SAINT_SEIYA_IDS = new Set([128456, 46261, 77832, 114424, 30983, 62739]);
+
+  async function obterMetadadosMidia(tmdbId, type) {
+    if (!tmdbId || type === 'canal') return null;
+    const key = `${type}_${tmdbId}`;
+    if (STATE.watchMetaCache[key]) return STATE.watchMetaCache[key];
+    try {
+      const endpoint = type === 'movie' ? `/movie/${tmdbId}` : `/tv/${tmdbId}`;
+      const data = await tmdbFetch(endpoint, { language: 'pt-BR' });
+      if (data && data.success !== false && (data.id || data.title || data.name)) {
+        STATE.watchMetaCache[key] = data;
+        return data;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function detectarAnimacao(item, meta) {
+    const titleLower = `${item.title || ''} ${(meta && (meta.title || meta.name || meta.original_title || meta.original_name)) || ''}`.toLowerCase();
+    if (item.pageAtStart === 'animes') return true;
+    if (meta && Array.isArray(meta.genres) && meta.genres.some(g => Number(g.id) === 16 || /anima[çc][ãa]o|anime/i.test(g.name || ''))) {
+      return true;
+    }
+    if (meta && Array.isArray(meta.genre_ids) && meta.genre_ids.some(id => Number(id) === 16)) {
+      return true;
+    }
+    return ANIMATION_KEYWORDS_RE.test(titleLower);
+  }
+
+  function extrairAnoLancamento(item, meta) {
+    const dateStr = (meta && (meta.release_date || meta.first_air_date)) || item.release_date || item.first_air_date || '';
+    if (!dateStr || typeof dateStr !== 'string') return null;
+    const year = parseInt(dateStr.substring(0, 4), 10);
+    return (year >= 1890 && year <= 2100) ? year : null;
+  }
+
+  function avaliarFranquiasEPeriodo(item, meta, stats, silent = false) {
+    const watchId = Number(item.id);
+    const combinedTitle = `${item.title || ''} ${(meta && (meta.title || meta.name || meta.original_title || meta.original_name)) || ''}`.toLowerCase();
+    const opts = { silent };
+
+    // Stranger Things (TMDB 66732)
+    if (watchId === 66732 || /\bstranger things\b/i.test(combinedTitle)) {
+      desbloquearConquista('stranger_phone', null, opts);
+    }
+    // The Boys (TMDB 76479)
+    if (watchId === 76479 || /\bthe boys\b/i.test(combinedTitle)) {
+      desbloquearConquista('composto_v', null, opts);
+    }
+    // Breaking Bad (TMDB 1396)
+    if (watchId === 1396 || /\bbreaking bad\b/i.test(combinedTitle)) {
+      desbloquearConquista('heisenberg', null, opts);
+    }
+    // Cavaleiros do Zodíaco / Saint Seiya
+    if (SAINT_SEIYA_IDS.has(watchId) || /\b(saint seiya|cavaleiros do zod[ií]aco)\b/i.test(combinedTitle)) {
+      desbloquearConquista('armadura_ouro', null, opts);
+    }
+    // Desenhos & Animes
+    if (detectarAnimacao(item, meta)) {
+      desbloquearConquista('esfera_dragao', null, opts);
+      if (stats) stats.animes[`${item.type || 'tv'}_${watchId}`] = Date.now();
+    }
+    // Lançamentos recentes (>= 2024) e clássicos (< 1980) — agora funciona para FILMES e SÉRIES!
+    const relYear = extrairAnoLancamento(item, meta);
+    if (relYear && relYear >= 2024) {
+      desbloquearConquista('estreia_cinema', null, opts);
+    } else if (relYear && relYear < 1980) {
+      desbloquearConquista('tunel_tempo', null, opts);
+    }
+  }
+
+  function avaliarMarcosPorStats(stats, silent = false) {
+    const opts = { silent };
+    const movieCount = Object.keys(stats.movies || {}).length;
+    const seriesCount = Object.keys(stats.series || {}).length;
+    const epCount = Object.keys(stats.episodes || {}).length;
+    const animeCount = Object.keys(stats.animes || {}).length;
+
+    if (movieCount >= 1) desbloquearConquista('primeira_sessao', null, opts);
+    if (movieCount >= 5) desbloquearConquista('cinefilo_5', null, opts);
+    if (seriesCount >= 3) desbloquearConquista('viciado_series', null, opts);
+    if (epCount >= 10) desbloquearConquista('mestre_episodios', null, opts);
+    if (animeCount >= 3) desbloquearConquista('universo_animado', null, opts);
+    if (movieCount >= 1 && seriesCount >= 1 && animeCount >= 1) desbloquearConquista('explorador_darkflix', null, opts);
+  }
+
+  // Avaliação principal chamada a partir de 30s de reprodução real no player
+  async function avaliarConquistasReproducao(watchItem, elapsedSeconds) {
+    if (!watchItem || watchItem.type === 'canal') return;
+    const profileId = getProfileIdSeguro();
+    if (!profileId || profileId === 'default') return;
+
+    const meta = watchItem.meta || STATE.watchMetaCache[`${watchItem.type}_${watchItem.id}`] || null;
+    const stats = obterStatsPerfil(profileId);
+    let statsChanged = false;
+
+    // 1. Hábito noturno (02h - 05h)
+    const currentHour = new Date().getHours();
+    if (currentHour >= 2 && currentHour <= 5) {
+      desbloquearConquista('coruja_noturna');
+      if (!watchItem._nightCounted) {
+        watchItem._nightCounted = true;
+        stats.nightSessions = (stats.nightSessions || 0) + 1;
+        statsChanged = true;
+      }
+    }
+
+    // 2. Contabilizar minutos reais assistidos
+    const fullMinutes = Math.floor(elapsedSeconds / 60);
+    if (fullMinutes > (watchItem.lastMinuteRecorded || 0)) {
+      const diff = fullMinutes - (watchItem.lastMinuteRecorded || 0);
+      watchItem.lastMinuteRecorded = fullMinutes;
+      stats.totalMinutes = (stats.totalMinutes || 0) + diff;
+      statsChanged = true;
+    }
+
+    // 3. Registrar item assistido & streak legítimo (apenas 1x por filme/episódio por sessão)
+    const sessionKey = watchItem.type === 'tv'
+      ? `tv_${watchItem.id}_s${watchItem.season || 1}_e${watchItem.episode || 1}`
+      : `movie_${watchItem.id}`;
+
+    if (!watchItem.achCredited) {
+      watchItem.achCredited = true;
+      const watchId = Number(watchItem.id);
+
+      if (watchItem.type === 'movie') {
+        if (!stats.movies[watchId]) stats.movies[watchId] = Date.now();
+        statsChanged = true;
+      } else if (watchItem.type === 'tv') {
+        if (!stats.series[watchId]) stats.series[watchId] = Date.now();
+        const epKey = `${watchId}_s${watchItem.season || 1}_e${watchItem.episode || 1}`;
+        if (!stats.episodes[epKey]) stats.episodes[epKey] = Date.now();
+        statsChanged = true;
+
+        // Atualizar streak de maratona apenas quando o episódio foi REALMENTE assistido (>=30s)
+        if (!STATE._sessionCreditedKeys[sessionKey]) {
+          STATE._sessionCreditedKeys[sessionKey] = true;
+          STATE.sessionConsecutiveEpisodes = (STATE.sessionConsecutiveEpisodes || 0) + 1;
+          STATE.sessionSeriesStreaks[watchId] = (STATE.sessionSeriesStreaks[watchId] || 0) + 1;
+
+          if (STATE.sessionConsecutiveEpisodes > (stats.maxStreak || 0)) {
+            stats.maxStreak = STATE.sessionConsecutiveEpisodes;
+          }
+          if (watchId === 66732 && STATE.sessionSeriesStreaks[66732] > (stats.strangerStreakMax || 0)) {
+            stats.strangerStreakMax = STATE.sessionSeriesStreaks[66732];
+          }
+
+          if (STATE.sessionConsecutiveEpisodes >= 5) {
+            desbloquearConquista('maratona');
+          }
+          if (watchId === 66732 && STATE.sessionSeriesStreaks[66732] >= 3) {
+            desbloquearConquista('demogorgon');
+          }
+        }
+      }
+
+      // Franquias, Animes/Desenhos, Lançamentos & Clássicos
+      avaliarFranquiasEPeriodo(watchItem, meta, stats, false);
+      statsChanged = true;
+    } else if (meta && !watchItem._metaEvaluated) {
+      // Se os metadados do TMDB chegaram após os primeiros 30s, reavaliar uma única vez
+      watchItem._metaEvaluated = true;
+      avaliarFranquiasEPeriodo(watchItem, meta, stats, false);
+      statsChanged = true;
+    }
+
+    if (statsChanged) {
+      await salvarStatsPerfil(stats, profileId);
+      avaliarMarcosPorStats(stats, false);
+    }
+  }
+
+  function registrarLeituraConquista(book) {
+    if (!book) return;
+    const profileId = getProfileIdSeguro();
+    if (!profileId || profileId === 'default') return;
+    const stats = obterStatsPerfil(profileId);
+    const key = String(book.id || book.title || 'book').replace(/[^a-zA-Z0-9_-]/g, '_');
+    if (!stats.books[key]) {
+      stats.books[key] = Date.now();
+      salvarStatsPerfil(stats, profileId);
+    }
+    const titleLower = `${book.title || ''} ${book.author || ''}`.toLowerCase();
+    if (/\b(saint seiya|cavaleiros do zod[ií]aco)\b/i.test(titleLower)) {
+      desbloquearConquista('armadura_ouro');
+    }
+  }
+
+  function registrarCanalConquista(canalId) {
+    const profileId = getProfileIdSeguro();
+    if (!profileId || profileId === 'default') return;
+    const stats = obterStatsPerfil(profileId);
+    const key = String(canalId || 'canal').replace(/[^a-zA-Z0-9_-]/g, '_');
+    if (!stats.channels[key]) {
+      stats.channels[key] = Date.now();
+      salvarStatsPerfil(stats, profileId);
+    }
+  }
+
+  // Sincronização retroativa com o histórico "Continuar Assistindo" do perfil
+  async function sincronizarConquistasDoHistorico(silent = true) {
+    const profileId = getProfileIdSeguro();
+    if (!profileId || profileId === 'default' || !Array.isArray(STATE.inProgress) || STATE.inProgress.length === 0) return;
+
+    const stats = obterStatsPerfil(profileId);
+    let changed = false;
+
+    for (const item of STATE.inProgress) {
+      const id = Number(item.id);
+      if (!id || item.media_type === 'canal') continue;
+      const type = item.media_type === 'tv' ? 'tv' : 'movie';
+      if (type === 'movie' && !stats.movies[id]) {
+        stats.movies[id] = item.timestamp || Date.now();
+        changed = true;
+      } else if (type === 'tv') {
+        if (!stats.series[id]) {
+          stats.series[id] = item.timestamp || Date.now();
+          changed = true;
+        }
+        const epKey = `${id}_s${item.season || 1}_e${item.episode || 1}`;
+        if (!stats.episodes[epKey]) {
+          stats.episodes[epKey] = item.timestamp || Date.now();
+          changed = true;
+        }
+      }
+      const pseudoItem = {
+        id,
+        title: item.title || item.name || '',
+        type,
+        release_date: item.release_date || '',
+        first_air_date: item.first_air_date || ''
+      };
+      const beforeAnimes = Object.keys(stats.animes).length;
+      avaliarFranquiasEPeriodo(pseudoItem, item, stats, silent);
+      if (Object.keys(stats.animes).length !== beforeAnimes) changed = true;
+    }
+
+    if (changed) {
+      await salvarStatsPerfil(stats, profileId);
+    }
+    avaliarMarcosPorStats(stats, silent);
+  }
+
+  // Lock para evitar chamadas concorrentes para a mesma conquista
+  const _unlockInFlight = new Set();
+
   // Desbloquear conquista
-  async function desbloquearConquista(conquistaId, profileId = null) {
-    const targetId = profileId || (STATE.currentProfile && STATE.currentProfile.id);
-    if (!targetId) return;
+  async function desbloquearConquista(conquistaId, profileId = null, options = {}) {
+    const targetId = getProfileIdSeguro(profileId);
+    if (!targetId || targetId === 'default') return;
 
     const c = CONQUISTAS_CATALOGO.find(item => item.id === conquistaId);
     if (!c) return;
 
+    const lockKey = `${targetId}:${conquistaId}`;
+    if (_unlockInFlight.has(lockKey)) return;
+
     const currentAchievements = obterConquistasPerfil(targetId);
-    if (currentAchievements[conquistaId]) {
-      // Já desbloqueada anteriormente
-      return;
-    }
+    if (currentAchievements[conquistaId]) return;
 
-    const updated = {
-      ...currentAchievements,
-      [conquistaId]: {
-        desbloqueadoEm: Date.now()
+    _unlockInFlight.add(lockKey);
+    try {
+      const updated = {
+        ...currentAchievements,
+        [conquistaId]: {
+          desbloqueadoEm: Date.now()
+        }
+      };
+
+      localStorage.setItem(`darkflix_achievements_${targetId}`, JSON.stringify(updated));
+
+      if (STATE.allProfiles && STATE.allProfiles[targetId]) {
+        STATE.allProfiles[targetId].achievements = updated;
       }
-    };
-
-    // Salvar localmente
-    localStorage.setItem(`darkflix_achievements_${targetId}`, JSON.stringify(updated));
-
-    // Salvar no perfil ativo em memória
-    if (STATE.allProfiles && STATE.allProfiles[targetId]) {
-      STATE.allProfiles[targetId].achievements = updated;
-    }
-    if (STATE.currentProfile && STATE.currentProfile.id === targetId) {
-      STATE.currentProfile.achievements = updated;
-    }
-
-    // Salvar no Firebase se autenticado
-    if (STATE.currentUser && targetId) {
-      try {
-        const pRef = ref(db, `users/${STATE.currentUser.uid}/profiles/${targetId}/achievements`);
-        await set(pRef, updated);
-      } catch (err) {
-        console.warn("Falha ao salvar conquista no Firebase:", err);
+      if (STATE.currentProfile && STATE.currentProfile.id === targetId) {
+        STATE.currentProfile.achievements = updated;
       }
+
+      if (STATE.currentUser && targetId !== 'demo') {
+        try {
+          const pRef = ref(db, `users/${STATE.currentUser.uid}/profiles/${targetId}/achievements`);
+          await set(pRef, updated);
+        } catch (err) {
+          console.warn("Falha ao salvar conquista no Firebase:", err);
+        }
+      }
+
+      if (!options.silent) {
+        dispararNotificacaoConquista(conquistaId);
+      }
+
+      const modal = document.getElementById('achievements-modal');
+      if (modal && modal.classList.contains('active')) {
+        renderizarModalConquistas();
+      }
+    } finally {
+      _unlockInFlight.delete(lockKey);
     }
-
-    // Notificar na tela com animação e som
-    dispararNotificacaoConquista(conquistaId);
-
-    // Atualizar tela de conquistas se estiver aberta
-    renderizarModalConquistas();
   }
 
-  // Equipar insígnia no perfil
+  // Equipar ou remover insígnia no perfil
   async function equiparInsigniaPerfil(conquistaId, profileId = null) {
-    const targetId = profileId || (STATE.currentProfile && STATE.currentProfile.id);
-    if (!targetId) {
+    const targetId = getProfileIdSeguro(profileId);
+    if (!targetId || targetId === 'default') {
       showToast("Selecione um perfil primeiro para equipar.", "info");
       return;
     }
 
-    const c = CONQUISTAS_CATALOGO.find(item => item.id === conquistaId);
+    const c = conquistaId ? CONQUISTAS_CATALOGO.find(item => item.id === conquistaId) : null;
     if (conquistaId && !c) return;
 
-    // Salvar localmente
     localStorage.setItem(`darkflix_equipped_badge_${targetId}`, conquistaId || '');
 
-    // Salvar na memória
     if (STATE.allProfiles && STATE.allProfiles[targetId]) {
       STATE.allProfiles[targetId].equippedBadge = conquistaId || null;
     }
@@ -8413,8 +8916,7 @@ const STATE = {
       STATE.currentProfile.equippedBadge = conquistaId || null;
     }
 
-    // Salvar no Firebase
-    if (STATE.currentUser && targetId) {
+    if (STATE.currentUser && targetId !== 'demo') {
       try {
         const badgeRef = ref(db, `users/${STATE.currentUser.uid}/profiles/${targetId}/equippedBadge`);
         await set(badgeRef, conquistaId || null);
@@ -8423,10 +8925,10 @@ const STATE = {
       }
     }
 
-    if (conquistaId) {
+    if (conquistaId && c) {
       showToast(`Insígnia "${c.nome}" equipada no seu avatar!`, "success");
     } else {
-      showToast("Insígnia desequipada.", "info");
+      showToast("Insígnia removida do avatar.", "info");
     }
 
     updateHeaderProfileMenu();
@@ -8436,6 +8938,7 @@ const STATE = {
 
   // Abrir e Fechar Modal de Conquistas
   function abrirModalConquistas() {
+    sincronizarConquistasDoHistorico(true).catch(() => {});
     renderizarModalConquistas();
     const modal = document.getElementById('achievements-modal');
     if (modal) modal.classList.add('active');
@@ -8446,83 +8949,172 @@ const STATE = {
     if (modal) modal.classList.remove('active');
   }
 
+  function formatarDataConquista(ts) {
+    if (!ts) return '';
+    try {
+      return new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (e) {
+      return '';
+    }
+  }
+
   // Renderizar o Modal da Sala de Conquistas
   function renderizarModalConquistas() {
     const grid = document.getElementById('achievements-grid');
     if (!grid) return;
 
-    const profileId = (STATE.currentProfile && STATE.currentProfile.id) || localStorage.getItem('darkflix_active_profile_id');
+    const profileId = getProfileIdSeguro();
     const achievements = obterConquistasPerfil(profileId);
-    
+    const stats = obterStatsPerfil(profileId);
+    const activeFilter = STATE.achievementFilter || 'todas';
+
     // Obter insígnia equipada
     let equippedId = '';
     if (STATE.currentProfile && STATE.currentProfile.equippedBadge) {
       equippedId = STATE.currentProfile.equippedBadge;
-    } else if (profileId) {
+    } else if (profileId && profileId !== 'default') {
       equippedId = localStorage.getItem(`darkflix_equipped_badge_${profileId}`) || '';
     }
 
     let unlockedCount = 0;
     let totalXp = 0;
-
-    let cardsHtml = '';
     CONQUISTAS_CATALOGO.forEach(c => {
-      const isUnlocked = !!achievements[c.id];
-      const isEquipped = equippedId === c.id;
-
-      if (isUnlocked) {
+      if (achievements[c.id]) {
         unlockedCount++;
         totalXp += c.xp;
       }
-
-      cardsHtml += `
-        <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
-          <span class="achievement-rarity ${c.raridade}">${c.raridade}</span>
-          <div class="badge-visual">
-            <img src="${c.imagem}" alt="${c.nome}">
-          </div>
-          <h4 class="achievement-name">${c.nome}</h4>
-          <p class="achievement-description">${c.descricao}</p>
-          
-          ${isUnlocked ? `
-            <button type="button" class="btn-equip-badge ${isEquipped ? 'equipped' : ''}" onclick="window.equiparBadgeClick('${c.id}')">
-              ${isEquipped ? '✓ Equipado no Avatar' : '⭐ Equipar no Avatar'}
-            </button>
-          ` : `
-            <div class="achievement-hint">
-              <strong>Como desbloquear:</strong> ${c.dica}
-            </div>
-          `}
-        </div>
-      `;
     });
 
-    grid.innerHTML = cardsHtml;
-
-    // Atualizar contadores do topo
+    // Atualizar contadores, nível e resumo de consumo
     const countEl = document.getElementById('achievements-unlocked-count');
     if (countEl) countEl.textContent = `${unlockedCount} / ${CONQUISTAS_CATALOGO.length}`;
 
     const xpEl = document.getElementById('achievements-xp-total');
     if (xpEl) xpEl.textContent = `${totalXp} XP`;
 
+    const levelInfo = calcularNivelConquistas(totalXp);
+    const levelLabel = document.getElementById('achievements-level-label');
+    const rankName = document.getElementById('achievements-rank-name');
+    const levelText = document.getElementById('achievements-level-progress-text');
+    const levelFill = document.getElementById('achievements-level-fill');
+    const statsSummary = document.getElementById('achievements-watch-stats-summary');
+
+    if (levelLabel) levelLabel.textContent = `Nv. ${levelInfo.level}`;
+    if (rankName) rankName.textContent = levelInfo.nome;
+    if (levelText) levelText.textContent = levelInfo.text;
+    if (levelFill) levelFill.style.width = `${levelInfo.percent}%`;
+
+    if (statsSummary) {
+      const mCnt = Object.keys(stats.movies || {}).length;
+      const sCnt = Object.keys(stats.series || {}).length;
+      const eCnt = Object.keys(stats.episodes || {}).length;
+      const aCnt = Object.keys(stats.animes || {}).length;
+      const minCnt = stats.totalMinutes || 0;
+      const minTxt = minCnt > 0 ? ` • ⏱ ${minCnt} min` : '';
+      statsSummary.textContent = `🎬 ${mCnt} Filme${mCnt === 1 ? '' : 's'} • 📺 ${sCnt} Série${sCnt === 1 ? '' : 's'} • ▶️ ${eCnt} Ep. • ⚡ ${aCnt} Anime${aCnt === 1 ? '' : 's'}${minTxt}`;
+    }
+
+    // Atualizar estado visual das abas de filtro
+    document.querySelectorAll('#achievements-filter-bar .ach-filter-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === activeFilter);
+    });
+
+    // Filtrar conquistas
+    const filteredList = CONQUISTAS_CATALOGO.filter(c => {
+      const isUnlocked = !!achievements[c.id];
+      if (activeFilter === 'desbloqueadas') return isUnlocked;
+      if (activeFilter === 'bloqueadas') return !isUnlocked;
+      if (activeFilter === 'filmes' || activeFilter === 'series' || activeFilter === 'animacao' || activeFilter === 'habitos') {
+        return c.grupo === activeFilter;
+      }
+      return true;
+    });
+
+    // Renderizar cards
+    let cardsHtml = '';
+    if (filteredList.length === 0) {
+      cardsHtml = `<div class="achievement-empty-state">Nenhuma conquista encontrada neste filtro ainda. Continue assistindo para desbloquear mais relíquias!</div>`;
+    } else {
+      filteredList.forEach(c => {
+        const unlockData = achievements[c.id];
+        const isUnlocked = !!unlockData;
+        const isEquipped = equippedId === c.id;
+        const unlockedDateStr = isUnlocked ? formatarDataConquista(unlockData.desbloqueadoEm) : '';
+
+        let progressHtml = '';
+        if (!isUnlocked && c.metaProgresso) {
+          const curVal = Math.min(c.metaProgresso.target, Math.max(0, c.metaProgresso.get(stats) || 0));
+          const pct = Math.min(100, Math.round((curVal / c.metaProgresso.target) * 100));
+          progressHtml = `
+            <div class="achievement-progress-wrap">
+              <div class="achievement-progress-meta">
+                <span>Progresso</span>
+                <span>${curVal} / ${c.metaProgresso.target} ${c.metaProgresso.label}</span>
+              </div>
+              <div class="achievement-progress-track">
+                <div class="achievement-progress-fill" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        const badgeVisualHtml = c.imagem
+          ? `<img src="${c.imagem}" alt="${c.nome}">`
+          : `<div class="badge-emblem-3d raridade-${c.raridade}"><span>${c.icone || '🏆'}</span></div>`;
+
+        cardsHtml += `
+          <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
+            <span class="achievement-category-tag">${c.categoria}</span>
+            <span class="achievement-rarity ${c.raridade}">${c.raridade}</span>
+            <div class="badge-visual">
+              ${badgeVisualHtml}
+            </div>
+            <h4 class="achievement-name">${c.nome}</h4>
+            <p class="achievement-description">${c.descricao}</p>
+            ${isUnlocked && unlockedDateStr ? `<div class="achievement-unlocked-date">✓ Desbloqueada em ${unlockedDateStr} • +${c.xp} XP</div>` : ''}
+            ${progressHtml}
+            ${isUnlocked ? `
+              <button type="button" class="btn-equip-badge ${isEquipped ? 'equipped' : ''}" onclick="window.equiparBadgeClick('${c.id}')">
+                ${isEquipped ? '✓ Equipado no Avatar' : '⭐ Equipar no Avatar'}
+              </button>
+            ` : `
+              <div class="achievement-hint">
+                <strong>Como desbloquear:</strong> ${c.dica}
+              </div>
+            `}
+          </div>
+        `;
+      });
+    }
+
+    grid.innerHTML = cardsHtml;
+
     // Atualizar banner de insígnia equipada
     const bannerTitle = document.getElementById('equipped-badge-title');
     const bannerDesc = document.getElementById('equipped-badge-desc');
     const bannerImg = document.getElementById('equipped-badge-img');
+    const bannerEmblem = document.getElementById('equipped-badge-emblem');
     const bannerWrap = document.getElementById('equipped-badge-img-wrap');
+    const unequipBtn = document.getElementById('btn-unequip-badge');
 
     const equippedObj = CONQUISTAS_CATALOGO.find(c => c.id === equippedId);
-    if (equippedObj && bannerTitle && bannerDesc && bannerImg) {
+    if (equippedObj && bannerTitle && bannerDesc) {
       bannerTitle.textContent = `✨ ${equippedObj.nome}`;
-      bannerDesc.textContent = `"${equippedObj.descricao}" (Exibida no seu perfil)`;
-      bannerImg.src = equippedObj.imagem;
+      bannerDesc.textContent = `"${equippedObj.descricao}" (Exibida no seu perfil • +${equippedObj.xp} XP)`;
       if (bannerWrap) bannerWrap.style.display = 'block';
-    } else if (bannerTitle && bannerDesc && bannerWrap) {
+      if (equippedObj.imagem) {
+        if (bannerImg) { bannerImg.src = equippedObj.imagem; bannerImg.style.display = 'block'; }
+        if (bannerEmblem) bannerEmblem.style.display = 'none';
+      } else {
+        if (bannerImg) bannerImg.style.display = 'none';
+        if (bannerEmblem) { bannerEmblem.textContent = equippedObj.icone || '🏆'; bannerEmblem.style.display = 'flex'; }
+      }
+      if (unequipBtn) unequipBtn.style.display = 'inline-flex';
+    } else if (bannerTitle && bannerDesc) {
       bannerTitle.textContent = "Nenhuma insígnia equipada";
       bannerDesc.textContent = "Escolha uma insígnia desbloqueada abaixo e clique em 'Equipar no Avatar' para exibi-la!";
-      if (bannerImg) bannerImg.src = 'assets/badges/stranger_phone.jpg';
       if (bannerWrap) bannerWrap.style.display = 'none';
+      if (unequipBtn) unequipBtn.style.display = 'none';
     }
   }
 
@@ -8540,7 +9132,7 @@ const STATE = {
   };
 
   window.desbloquearTodasConquistas = async () => {
-    const targetId = (STATE.currentProfile && STATE.currentProfile.id) || 'demo';
+    const targetId = getProfileIdSeguro() !== 'default' ? getProfileIdSeguro() : 'demo';
     const all = {};
     CONQUISTAS_CATALOGO.forEach(c => {
       all[c.id] = { desbloqueadoEm: Date.now() };
@@ -8550,43 +9142,50 @@ const STATE = {
     if (STATE.allProfiles && STATE.allProfiles[targetId]) {
       STATE.allProfiles[targetId].achievements = all;
     }
-    if (STATE.currentProfile) {
+    if (STATE.currentProfile && STATE.currentProfile.id === targetId) {
       STATE.currentProfile.achievements = all;
     }
     if (STATE.currentUser && targetId !== 'demo') {
       try {
         await set(ref(db, `users/${STATE.currentUser.uid}/profiles/${targetId}/achievements`), all);
-      } catch(e){}
+      } catch (e) {}
     }
 
     renderizarModalConquistas();
-    showToast("✨ Todas as 5 insígnias foram desbloqueadas para teste!", "success");
+    showToast(`✨ Todas as ${CONQUISTAS_CATALOGO.length} insígnias foram desbloqueadas para teste!`, "success");
     dispararNotificacaoConquista('stranger_phone');
   };
 
   window.resetarConquistas = async () => {
-    const targetId = (STATE.currentProfile && STATE.currentProfile.id) || 'demo';
+    const targetId = getProfileIdSeguro() !== 'default' ? getProfileIdSeguro() : 'demo';
     localStorage.removeItem(`darkflix_achievements_${targetId}`);
     localStorage.removeItem(`darkflix_equipped_badge_${targetId}`);
+    localStorage.removeItem(`darkflix_ach_stats_${targetId}`);
+    STATE.sessionConsecutiveEpisodes = 0;
+    STATE.sessionSeriesStreaks = {};
+    STATE._sessionCreditedKeys = {};
     if (STATE.allProfiles && STATE.allProfiles[targetId]) {
       STATE.allProfiles[targetId].achievements = {};
       STATE.allProfiles[targetId].equippedBadge = null;
+      STATE.allProfiles[targetId].achievement_stats = criarStatsVazios();
     }
-    if (STATE.currentProfile) {
+    if (STATE.currentProfile && STATE.currentProfile.id === targetId) {
       STATE.currentProfile.achievements = {};
       STATE.currentProfile.equippedBadge = null;
+      STATE.currentProfile.achievement_stats = criarStatsVazios();
     }
     if (STATE.currentUser && targetId !== 'demo') {
       try {
         await set(ref(db, `users/${STATE.currentUser.uid}/profiles/${targetId}/achievements`), {});
         await set(ref(db, `users/${STATE.currentUser.uid}/profiles/${targetId}/equippedBadge`), null);
-      } catch(e){}
+        await set(ref(db, `users/${STATE.currentUser.uid}/profiles/${targetId}/achievement_stats`), criarStatsVazios());
+      } catch (e) {}
     }
 
     renderizarModalConquistas();
     renderProfilesPage();
     updateHeaderProfileMenu();
-    showToast("🔒 Todas as insígnias foram resetadas para bloqueadas!", "info");
+    showToast("🔒 Todas as insígnias e contadores foram resetados para bloqueados!", "info");
   };
 
   // ============================================================
@@ -9837,6 +10436,31 @@ const STATE = {
       };
     }
 
+    const btnUnequipBadge = document.getElementById('btn-unequip-badge');
+    if (btnUnequipBadge) {
+      btnUnequipBadge.onclick = (e) => {
+        e.preventDefault();
+        equiparInsigniaPerfil(null);
+      };
+    }
+
+    const achFilterBar = document.getElementById('achievements-filter-bar');
+    if (achFilterBar) {
+      achFilterBar.addEventListener('click', (e) => {
+        const pill = e.target.closest('.ach-filter-pill');
+        if (!pill) return;
+        STATE.achievementFilter = pill.dataset.filter || 'todas';
+        renderizarModalConquistas();
+      });
+    }
+
+    const achModalBackdrop = document.getElementById('achievements-modal');
+    if (achModalBackdrop) {
+      achModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === achModalBackdrop) fecharModalConquistas();
+      });
+    }
+
     DOM.btnManageProfiles.onclick = (e) => {
       e.preventDefault();
       toggleManageProfilesMode();
@@ -10176,7 +10800,7 @@ const STATE = {
           <div class="profile-avatar-wrapper">
             <img src="${p.avatar || PRESET_AVATARS[0].url}" alt="${p.name}">
             ${hasPin ? `<div class="profile-lock-icon" title="Perfil com PIN"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>` : ''}
-            ${equippedBadge ? `<div class="profile-avatar-badge-emblem" title="Insígnia: ${equippedBadge.nome}"><img src="${equippedBadge.imagem}" alt="${equippedBadge.nome}"></div>` : ''}
+            ${equippedBadge ? `<div class="profile-avatar-badge-emblem" title="Insígnia: ${equippedBadge.nome}">${equippedBadge.imagem ? `<img src="${equippedBadge.imagem}" alt="${equippedBadge.nome}">` : `<div class="profile-avatar-badge-emblem-icon">${equippedBadge.icone || '🏆'}</div>`}</div>` : ''}
           </div>
           <div class="profile-name">${p.name}</div>
           ${equippedBadge ? `<div class="profile-badge-caption" title="${equippedBadge.nome}">🏆 ${equippedBadge.nome}</div>` : ''}
@@ -10270,6 +10894,9 @@ const STATE = {
     STATE.favorites = p.favorites ? Object.values(p.favorites) : [];
     STATE.inProgress = p.in_progress ? Object.values(p.in_progress).sort((a,b) => b.timestamp - a.timestamp) : [];
 
+    // Sincronizar conquistas retroativamente com base no que o perfil já assistiu
+    sincronizarConquistasDoHistorico(true).catch(() => {});
+
     showToast(`Bem-vindo de volta, ${p.name}!`, 'success');
     updateHeaderProfileMenu();
     navigateTo('home');
@@ -10300,7 +10927,9 @@ const STATE = {
       const equippedBadgeId = STATE.currentProfile.equippedBadge || localStorage.getItem(`darkflix_equipped_badge_${STATE.currentProfile.id}`);
       const equippedBadge = equippedBadgeId ? CONQUISTAS_CATALOGO.find(c => c.id === equippedBadgeId) : null;
       if (equippedBadge) {
-        headerProfileName.innerHTML = `${STATE.currentProfile.name} <img src="${equippedBadge.imagem}" class="header-equipped-badge" title="Insígnia: ${equippedBadge.nome}">`;
+        headerProfileName.innerHTML = equippedBadge.imagem
+          ? `${STATE.currentProfile.name} <img src="${equippedBadge.imagem}" class="header-equipped-badge" title="Insígnia: ${equippedBadge.nome}">`
+          : `${STATE.currentProfile.name} <span class="header-equipped-badge header-equipped-badge-emblem" title="Insígnia: ${equippedBadge.nome}">${equippedBadge.icone || '🏆'}</span>`;
       } else {
         headerProfileName.textContent = STATE.currentProfile.name;
       }

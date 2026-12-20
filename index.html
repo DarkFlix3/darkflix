@@ -18,7 +18,7 @@
   <meta name="description" content="DarkFlix - Sua plataforma de streaming premium. Assista filmes e séries sem cadastro, com qualidade cinematográfica.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>DarkFlix — Filmes & Séries</title>
-  <link rel="stylesheet" href="style.css?v=3.3.0">
+  <link rel="stylesheet" href="style.css?v=3.4.0">
   <link rel="icon" href="assets/favicon1.jpg">
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
 </head>
@@ -863,7 +863,7 @@
         </div>
         <div class="achievements-stats-card">
           <div class="achievements-stat-item">
-            <span class="stat-num" id="achievements-unlocked-count">0 / 10</span>
+            <span class="stat-num" id="achievements-unlocked-count">0 / 16</span>
             <span class="stat-label">Desbloqueadas</span>
           </div>
           <div class="achievements-stat-divider"></div>
@@ -871,6 +871,22 @@
             <span class="stat-num" id="achievements-xp-total">0 XP</span>
             <span class="stat-label">Pontuação Total</span>
           </div>
+          <div class="achievements-stat-divider"></div>
+          <div class="achievements-stat-item achievements-level-stat">
+            <span class="stat-num" id="achievements-level-label">Nv. 1</span>
+            <span class="stat-label" id="achievements-rank-name">Espectador</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Nível & Estatísticas de Consumo -->
+      <div class="achievements-level-bar-wrap">
+        <div class="achievements-level-meta">
+          <span id="achievements-level-progress-text">0 / 150 XP para o próximo nível</span>
+          <span id="achievements-watch-stats-summary">🎬 0 Filmes • 📺 0 Séries • ▶️ 0 Episódios • ⚡ 0 Animes/Desenhos</span>
+        </div>
+        <div class="achievements-level-track">
+          <div class="achievements-level-fill" id="achievements-level-fill" style="width: 0%;"></div>
         </div>
       </div>
 
@@ -878,12 +894,25 @@
       <div class="achievements-equipped-banner" id="achievements-equipped-banner">
         <div class="equipped-icon-wrap" id="equipped-badge-img-wrap">
           <img src="assets/badges/stranger_phone.jpg" alt="Equipada" id="equipped-badge-img">
+          <div class="equipped-emblem-icon" id="equipped-badge-emblem" style="display: none;"></div>
         </div>
         <div class="equipped-info">
           <span class="equipped-tag">INSÍGNIA EQUIPADA NO SEU AVATAR</span>
           <h3 id="equipped-badge-title">Nenhuma insígnia equipada</h3>
           <p id="equipped-badge-desc">Escolha uma insígnia desbloqueada abaixo e clique em "Equipar no Avatar" para exibi-la!</p>
         </div>
+        <button type="button" class="btn-unequip-badge" id="btn-unequip-badge" style="display: none;">Remover</button>
+      </div>
+
+      <!-- Filtros de Conquistas -->
+      <div class="achievements-filter-bar" id="achievements-filter-bar">
+        <button type="button" class="ach-filter-pill active" data-filter="todas">Todas</button>
+        <button type="button" class="ach-filter-pill" data-filter="desbloqueadas">Desbloqueadas</button>
+        <button type="button" class="ach-filter-pill" data-filter="bloqueadas">Bloqueadas</button>
+        <button type="button" class="ach-filter-pill" data-filter="filmes">🎬 Filmes</button>
+        <button type="button" class="ach-filter-pill" data-filter="series">📺 Séries</button>
+        <button type="button" class="ach-filter-pill" data-filter="animacao">⚡ Animes & Desenhos</button>
+        <button type="button" class="ach-filter-pill" data-filter="habitos">🌙 Hábitos</button>
       </div>
 
       <!-- Grid de Insígnias -->
@@ -914,8 +943,9 @@
   <!-- ============ ACHIEVEMENTS FLOATING NOTIFICATION (PS5 / XBOX STYLE) ============ -->
   <div id="achievement-toast" class="achievement-toast" style="display: none;">
     <div class="achievement-toast-glow"></div>
-    <div class="achievement-toast-icon-wrap">
+    <div class="achievement-toast-icon-wrap" id="achievement-toast-icon-wrap">
       <img id="achievement-toast-icon" src="assets/badges/stranger_phone.jpg" alt="Conquista">
+      <div id="achievement-toast-emblem" class="toast-emblem-icon" style="display: none;"></div>
     </div>
     <div class="achievement-toast-content">
       <div class="achievement-toast-tag">
@@ -1241,6 +1271,6 @@
 
   <!-- Scripts -->
   <script src="movies-data.js?v=11.7.0"></script>
-  <script type="module" src="app.js?v=11.13.0"></script>
+  <script type="module" src="app.js?v=11.14.0"></script>
 </body>
 </html>

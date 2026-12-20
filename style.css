@@ -7436,6 +7436,275 @@ ul, ol {
   box-shadow: 0 0 6px rgba(251, 191, 36, 0.4);
 }
 
+.header-equipped-badge-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  background: linear-gradient(145deg, #272013, #0b0d14);
+}
+
+/* ---------- Melhorias do Sistema de Conquistas (mesmo visual ouro/dark) ---------- */
+.achievements-container {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.achievements-container .achievements-grid {
+  overflow-y: visible;
+  flex: none;
+}
+
+.achievements-stat-item .stat-num {
+  white-space: nowrap;
+}
+
+.achievements-header {
+  padding: 18px clamp(16px, 3vw, 28px) 14px;
+  gap: 14px;
+}
+
+.achievements-level-bar-wrap {
+  padding: 10px clamp(16px, 3vw, 28px) 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.achievements-container .achievements-equipped-banner {
+  margin: 10px clamp(14px, 3vw, 28px) 0;
+  padding: 10px 16px;
+}
+
+.achievements-container .equipped-icon-wrap {
+  width: 46px;
+  height: 46px;
+}
+
+@media (max-width: 600px) {
+  .achievements-stat-item .stat-num {
+    font-size: 1.05rem;
+  }
+  .achievements-stats-card {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .achievements-stat-divider {
+    height: 22px;
+  }
+}
+
+.achievements-level-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: var(--text-muted, #9ca3af);
+}
+
+#achievements-level-progress-text {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+#achievements-watch-stats-summary {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.achievements-level-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.achievements-level-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 60%, #fde68a 100%);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-unequip-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-secondary, #cbd5e1);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-unequip-badge:hover {
+  background: rgba(229, 9, 20, 0.2);
+  border-color: rgba(229, 9, 20, 0.6);
+  color: #fff;
+}
+
+.achievements-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px clamp(14px, 3vw, 32px) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.achievements-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ach-filter-pill {
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ach-filter-pill:hover {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fff;
+}
+
+.ach-filter-pill.active {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: #fbbf24;
+  color: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.18);
+}
+
+.achievement-category-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 99px;
+  max-width: 55%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.achievement-progress-wrap {
+  width: 100%;
+  margin: 0 0 10px;
+}
+
+.achievement-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: rgba(251, 191, 36, 0.9);
+  margin-bottom: 4px;
+}
+
+.achievement-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.achievement-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b45309, #fbbf24);
+  transition: width 0.35s ease;
+}
+
+.achievement-unlocked-date {
+  font-size: 0.66rem;
+  color: rgba(251, 191, 36, 0.78);
+  margin: -4px 0 10px;
+  font-weight: 600;
+}
+
+.achievement-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--text-muted, #9ca3af);
+  font-size: 0.9rem;
+}
+
+/* Medalhões 3D procedurais para conquistas de marco (mantendo identidade visual idêntica) */
+.badge-emblem-3d {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.55rem;
+  position: relative;
+  border: 2.5px solid rgba(251, 191, 36, 0.65);
+  box-shadow: inset 0 0 22px rgba(251, 191, 36, 0.2), inset 0 -10px 20px rgba(0, 0, 0, 0.65);
+}
+
+.badge-emblem-3d.raridade-platina {
+  background: radial-gradient(circle at 32% 28%, #334155 0%, #1e293b 48%, #090c14 100%);
+  border-color: rgba(147, 197, 253, 0.85);
+  box-shadow: inset 0 0 24px rgba(147, 197, 253, 0.28), inset 0 -10px 20px rgba(0, 0, 0, 0.7);
+}
+
+.badge-emblem-3d.raridade-ouro {
+  background: radial-gradient(circle at 32% 28%, #523910 0%, #241908 50%, #090807 100%);
+  border-color: rgba(251, 191, 36, 0.85);
+}
+
+.badge-emblem-3d.raridade-prata {
+  background: radial-gradient(circle at 32% 28%, #3f444e 0%, #1f232b 50%, #0b0d12 100%);
+  border-color: rgba(209, 213, 219, 0.8);
+  box-shadow: inset 0 0 22px rgba(229, 231, 235, 0.2), inset 0 -10px 20px rgba(0, 0, 0, 0.7);
+}
+
+.achievement-card.locked .badge-emblem-3d {
+  filter: grayscale(100%) brightness(0.45);
+}
+
+.equipped-emblem-icon,
+.toast-emblem-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  background: radial-gradient(circle at 32% 28%, #473210, #0d0f17);
+}
+
+.profile-avatar-badge-emblem-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  background: radial-gradient(circle at 32% 28%, #473210, #0d0f17);
+}
+
 /* ==========================================================================
    ADAPTAÇÃO RESPONSIVA UNIVERSAL (CELULAR, TABLET, NOTEBOOK, PC, 4K & TV)
    Garante que nenhum elemento corte ou vaze em qualquer tamanho de tela.
