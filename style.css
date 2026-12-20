@@ -7552,8 +7552,8 @@ ul, ol {
 .achievements-filter-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 14px clamp(14px, 3vw, 32px) 4px;
+  gap: 6px;
+  padding: 12px clamp(14px, 3vw, 28px) 4px;
   overflow-x: auto;
   scrollbar-width: none;
   flex-shrink: 0;
@@ -7564,12 +7564,12 @@ ul, ol {
 }
 
 .ach-filter-pill {
-  padding: 6px 14px;
+  padding: 5px 11px;
   border-radius: 99px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-secondary, #cbd5e1);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -7703,6 +7703,536 @@ ul, ol {
   justify-content: center;
   font-size: 1.15rem;
   background: radial-gradient(circle at 32% 28%, #473210, #0d0f17);
+}
+
+.profile-avatar-badge-emblem-icon svg,
+.equipped-emblem-icon svg,
+.toast-emblem-icon svg,
+.header-equipped-badge-emblem svg,
+.spotlight-badge-thumb svg,
+.ach-detail-medal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   TROPHY ROOM v3 — AURAS DE RARIDADE, FOIL SHIMMER, SPOTLIGHT & SHARE CARD
+   ========================================================================== */
+
+/* Mini contadores de Platina / Ouro / Prata */
+.achievements-rarity-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.rarity-pill-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  letter-spacing: 0.3px;
+}
+
+.rarity-pill-count.platina {
+  color: #bae6fd;
+  border-color: rgba(125, 211, 252, 0.35);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.rarity-pill-count.ouro {
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.rarity-pill-count.prata {
+  color: #e5e7eb;
+  border-color: rgba(209, 213, 219, 0.3);
+  background: rgba(229, 231, 235, 0.07);
+}
+
+/* Destaque: Próxima Relíquia */
+.achievements-next-spotlight {
+  margin: 10px clamp(14px, 3vw, 28px) 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(95deg, rgba(229, 9, 20, 0.1) 0%, rgba(251, 191, 36, 0.08) 55%, rgba(0, 0, 0, 0.35) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.achievements-next-spotlight:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.spotlight-badge-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  background: #0b0d14;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+}
+
+.spotlight-badge-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.85);
+}
+
+.spotlight-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.spotlight-eyebrow {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #fbbf24;
+  margin-bottom: 2px;
+}
+
+.spotlight-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.spotlight-title-row strong {
+  color: #fff;
+  font-size: 0.9rem;
+  font-family: 'Montserrat', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spotlight-title-row span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.spotlight-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.spotlight-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #e50914, #f59e0b, #fde68a);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spotlight-body small {
+  font-size: 0.7rem;
+  color: var(--text-muted, #9ca3af);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cards de conquista com brilho holográfico por raridade */
+.achievement-card {
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.achievement-card::before {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(120deg, transparent 42%, rgba(255, 255, 255, 0.08) 50%, transparent 58%);
+  transform: translateX(-60%) rotate(12deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.achievement-card.unlocked:hover::before {
+  opacity: 1;
+  animation: foilSweep 1.15s ease forwards;
+}
+
+@keyframes foilSweep {
+  0% { transform: translateX(-55%) rotate(12deg); }
+  100% { transform: translateX(65%) rotate(12deg); }
+}
+
+.achievement-card.unlocked.raridade-platina {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: linear-gradient(165deg, rgba(56, 189, 248, 0.08) 0%, rgba(15, 23, 42, 0.6) 60%, rgba(9, 11, 18, 0.9) 100%);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48), 0 0 22px rgba(56, 189, 248, 0.14);
+}
+
+.achievement-card.unlocked.raridade-platina .badge-visual {
+  box-shadow: 0 0 24px rgba(125, 211, 252, 0.42), 0 0 8px rgba(255, 255, 255, 0.25);
+}
+
+.achievement-card.unlocked.raridade-ouro {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: linear-gradient(165deg, rgba(251, 191, 36, 0.08) 0%, rgba(24, 19, 10, 0.55) 60%, rgba(9, 11, 18, 0.9) 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 18px rgba(251, 191, 36, 0.12);
+}
+
+.achievement-card.unlocked.raridade-prata {
+  border-color: rgba(209, 213, 219, 0.35);
+  background: linear-gradient(165deg, rgba(229, 231, 235, 0.07) 0%, rgba(19, 22, 30, 0.6) 60%, rgba(9, 11, 18, 0.9) 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.achievement-card.unlocked.raridade-prata .badge-visual {
+  box-shadow: 0 0 18px rgba(229, 231, 235, 0.28);
+}
+
+/* Silhueta misteriosa elegante para bloqueadas (mostra prévia da relíquia + cadeado discreto no canto) */
+.achievement-card.locked .badge-visual img,
+.achievement-card.locked .badge-emblem-3d {
+  filter: grayscale(88%) brightness(0.45) contrast(1.08);
+  opacity: 0.85;
+}
+
+.achievement-card.locked .badge-visual::after {
+  content: '🔒';
+  inset: auto -2px -2px auto;
+  width: 32px;
+  height: 32px;
+  font-size: 0.92rem;
+  background: linear-gradient(145deg, #1f2433, #0b0d14);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+  backdrop-filter: none;
+}
+
+.achievement-card.locked:hover .badge-visual img,
+.achievement-card.locked:hover .badge-emblem-3d {
+  filter: grayscale(55%) brightness(0.65) contrast(1.1);
+}
+
+.badge-emblem-3d {
+  overflow: hidden;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.achievement-card .ach-card-hint-cta {
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.42);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+
+/* Overlay de Detalhes & Compartilhamento de Conquista */
+.ach-detail-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100020;
+  background: rgba(4, 5, 10, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeInOverlay 0.2s ease;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ach-detail-card {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: linear-gradient(165deg, #161926 0%, #090b12 100%);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 22px;
+  padding: 32px 28px 26px;
+  text-align: center;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92);
+  animation: modalScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ach-detail-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 3;
+}
+
+.ach-detail-close:hover {
+  background: rgba(229, 9, 20, 0.85);
+  transform: rotate(90deg);
+}
+
+.ach-detail-aura {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ach-detail-aura.platina {
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.32) 0%, transparent 70%);
+}
+
+.ach-detail-aura.prata {
+  background: radial-gradient(circle, rgba(229, 231, 235, 0.22) 0%, transparent 70%);
+}
+
+.ach-detail-medal {
+  position: relative;
+  z-index: 1;
+  width: 142px;
+  height: 142px;
+  margin: 4px auto 18px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid rgba(251, 191, 36, 0.7);
+  box-shadow: 0 0 36px rgba(251, 191, 36, 0.35), 0 12px 30px rgba(0, 0, 0, 0.75);
+  background: #090b12;
+}
+
+.ach-detail-medal.locked {
+  filter: grayscale(80%) brightness(0.55);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.ach-detail-medal.platina {
+  border-color: rgba(125, 211, 252, 0.85);
+  box-shadow: 0 0 38px rgba(56, 189, 248, 0.42), 0 12px 30px rgba(0, 0, 0, 0.75);
+}
+
+.ach-detail-medal.prata {
+  border-color: rgba(229, 231, 235, 0.75);
+  box-shadow: 0 0 28px rgba(229, 231, 235, 0.28), 0 12px 30px rgba(0, 0, 0, 0.75);
+}
+
+.ach-detail-medal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ach-detail-badges-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ach-detail-badges-row .achievement-rarity {
+  position: static;
+}
+
+.ach-detail-category {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+
+.ach-detail-xp {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  padding: 2px 9px;
+  border-radius: 99px;
+}
+
+.ach-detail-title {
+  position: relative;
+  z-index: 1;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 8px;
+}
+
+.ach-detail-desc {
+  position: relative;
+  z-index: 1;
+  font-size: 0.86rem;
+  color: var(--text-secondary, #cbd5e1);
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.ach-detail-status {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 18px;
+}
+
+.ach-detail-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-share-badge {
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  background: rgba(56, 189, 248, 0.12);
+  color: #bae6fd;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-share-badge:hover {
+  background: #38bdf8;
+  color: #082f49;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+}
+
+/* Toast v3: raridade dinâmica, barra de tempo e faíscas */
+.achievement-toast {
+  overflow: hidden;
+}
+
+.achievement-toast.toast-platina {
+  border-color: rgba(125, 211, 252, 0.65);
+  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.85), 0 0 34px rgba(56, 189, 248, 0.35);
+}
+
+.achievement-toast.toast-platina .achievement-toast-icon-wrap {
+  border-color: #7dd3fc;
+  box-shadow: 0 0 22px rgba(125, 211, 252, 0.6);
+}
+
+.achievement-toast.toast-platina .achievement-toast-tag {
+  color: #7dd3fc;
+}
+
+.achievement-toast.toast-prata {
+  border-color: rgba(229, 231, 235, 0.55);
+  box-shadow: 0 12px 44px rgba(0, 0, 0, 0.85), 0 0 28px rgba(229, 231, 235, 0.22);
+}
+
+.achievement-toast.toast-prata .achievement-toast-icon-wrap {
+  border-color: #e5e7eb;
+  box-shadow: 0 0 20px rgba(229, 231, 235, 0.42);
+}
+
+.achievement-toast.toast-prata .achievement-toast-tag {
+  color: #e5e7eb;
+}
+
+.achievement-toast-timer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #fbbf24, #fde68a);
+  transform-origin: left center;
+}
+
+.achievement-toast.toast-platina .achievement-toast-timer {
+  background: linear-gradient(90deg, #38bdf8, #bae6fd);
+}
+
+.achievement-toast.toast-prata .achievement-toast-timer {
+  background: linear-gradient(90deg, #9ca3af, #f3f4f6);
+}
+
+.achievement-toast-timer.running {
+  animation: toastTimerShrink 5.2s linear forwards;
+}
+
+@keyframes toastTimerShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.achievement-toast-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ach-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fde68a;
+  box-shadow: 0 0 6px currentColor;
+  animation: sparkFloat 1.1s ease-out forwards;
+}
+
+@keyframes sparkFloat {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx, 20px), var(--ty, -30px)) scale(0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-card.unlocked:hover::before,
+  .achievement-toast-timer.running,
+  .ach-spark {
+    animation: none !important;
+  }
 }
 
 /* ==========================================================================

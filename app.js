@@ -8339,18 +8339,128 @@ const STATE = {
           (Object.keys(st.series || {}).length > 0 ? 1 : 0) +
           (Object.keys(st.animes || {}).length > 0 ? 1 : 0)
       }
+    },
+    {
+      id: 'terror_noite',
+      nome: 'Sangue Frio',
+      categoria: 'Terror',
+      grupo: 'filmes',
+      descricao: 'Você encarou os maiores pesadelos do cinema sem piscar nem fechar os olhos.',
+      dica: 'Assista a qualquer filme ou série do gênero Terror.',
+      icone: '💀',
+      raridade: 'ouro',
+      xp: 80
+    },
+    {
+      id: 'heroi_acao',
+      nome: 'Adrenalina Pura',
+      categoria: 'Ação',
+      grupo: 'filmes',
+      descricao: 'Explosões, perseguições e cenas de tirar o fôlego do início ao fim!',
+      dica: 'Assista a qualquer filme ou série do gênero Ação.',
+      icone: '⚔️',
+      raridade: 'prata',
+      xp: 50
+    },
+    {
+      id: 'mestre_tempo',
+      nome: 'Maratonista Profissional',
+      categoria: 'Hábitos',
+      grupo: 'habitos',
+      descricao: 'Uma hora inteira mergulhado em grandes histórias na DarkFlix!',
+      dica: 'Acumule 60 minutos de reprodução ativa no player.',
+      icone: '⏱️',
+      raridade: 'platina',
+      xp: 150,
+      metaProgresso: { label: 'min', target: 60, get: (st) => Number(st.totalMinutes) || 0 }
+    },
+    {
+      id: 'leitor_sagrado',
+      nome: 'Guardião dos Quadrinhos',
+      categoria: 'Livros & HQs',
+      grupo: 'habitos',
+      descricao: 'Nem só de tela vive um fã: você explorou a biblioteca DarkFlix!',
+      dica: 'Leia pelo menos 1 livro ou HQ no leitor DarkFlix.',
+      icone: '📖',
+      raridade: 'prata',
+      xp: 50,
+      metaProgresso: { label: 'leitura', target: 1, get: (st) => Object.keys(st.books || {}).length }
     }
   ];
 
-  // Níveis e patentes baseados no XP acumulado
+  // Níveis e patentes baseados no XP acumulado (total máximo: 1.500 XP)
   const CONQUISTAS_NIVEIS = [
     { level: 1, minXp: 0, nome: 'Espectador' },
     { level: 2, minXp: 150, nome: 'Cinéfilo' },
     { level: 3, minXp: 350, nome: 'Crítico' },
-    { level: 4, minXp: 600, nome: 'Maratonista' },
-    { level: 5, minXp: 900, nome: 'Mestre da Tela' },
-    { level: 6, minXp: 1150, nome: 'Lenda DarkFlix' }
+    { level: 4, minXp: 650, nome: 'Maratonista' },
+    { level: 5, minXp: 1000, nome: 'Mestre da Tela' },
+    { level: 6, minXp: 1400, nome: 'Lenda DarkFlix' }
   ];
+
+  // Helper seguro contra XSS em textos dinâmicos dentro de templates HTML
+  function escapeHtmlAch(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Emblemas metálicos SVG 3D exclusivos (qualidade idêntica em PC, celular e TV Box)
+  function obterSvgEmblema(c) {
+    const palettes = {
+      platina: { rim1: '#e0f2fe', rim2: '#38bdf8', rim3: '#0c4a6e', bg1: '#1e293b', bg2: '#090d16', accent: '#bae6fd', glow: '#38bdf8' },
+      ouro:    { rim1: '#fef3c7', rim2: '#f59e0b', rim3: '#78350f', bg1: '#3b290b', bg2: '#0e0b06', accent: '#fde68a', glow: '#fbbf24' },
+      prata:   { rim1: '#f9fafb', rim2: '#9ca3af', rim3: '#374151', bg1: '#272b35', bg2: '#0b0d12', accent: '#f3f4f6', glow: '#d1d5db' }
+    };
+    const p = palettes[c.raridade] || palettes.ouro;
+    const uid = `dfx_${c.id}`;
+    const glyphs = {
+      primeira_sessao: `<rect x="34" y="42" width="52" height="38" rx="6" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/><path d="M34 52h52M46 42l-6 10M60 42l-6 10M74 42l-6 10" stroke="${p.bg2}" stroke-width="4" stroke-linecap="round"/><polygon points="55,60 55,74 68,67" fill="${p.bg2}"/>`,
+      cinefilo_5: `<path d="M39 54h42l-5 30H44z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/><path d="M51 54l2 30M69 54l-2 30M60 54v30" stroke="${p.bg2}" stroke-width="3" opacity="0.55"/><circle cx="48" cy="45" r="8" fill="${p.accent}"/><circle cx="60" cy="40" r="9" fill="#fff"/><circle cx="72" cy="45" r="8" fill="${p.accent}"/><circle cx="54" cy="49" r="6" fill="${p.rim2}"/><circle cx="66" cy="49" r="6" fill="${p.rim2}"/>`,
+      viciado_series: `<rect x="30" y="38" width="60" height="42" rx="8" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/><rect x="37" y="45" width="46" height="28" rx="4" fill="${p.bg2}"/><polygon points="55,52 55,66 69,59" fill="${p.accent}"/><path d="M46 86h28M60 80v6" stroke="${p.accent}" stroke-width="4" stroke-linecap="round"/>`,
+      mestre_episodios: `<path d="M60 28c6 12 20 19 20 35 0 13-9 23-20 23s-20-10-20-23c0-8 4-15 9-20 0 6 4 10 4 10s-1-13 7-25z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="1.5"/><path d="M60 52c4 7 9 11 9 18 0 6-4 10-9 10s-9-4-9-10c0-5 3-10 9-18z" fill="#fff" opacity="0.88"/>`,
+      universo_animado: `<polygon points="65,24 38,64 56,64 51,94 82,52 63,52" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2" stroke-linejoin="round"/><circle cx="42" cy="36" r="2.5" fill="#fff"/><circle cx="80" cy="78" r="2" fill="${p.accent}"/>`,
+      explorador_darkflix: `<path d="M30 74l6-30 16 14 8-24 8 24 16-14 6 30z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2" stroke-linejoin="round"/><rect x="32" y="76" width="56" height="9" rx="4" fill="url(#${uid}_g)"/><circle cx="60" cy="30" r="4" fill="#fff"/><circle cx="34" cy="41" r="3.2" fill="${p.accent}"/><circle cx="86" cy="41" r="3.2" fill="${p.accent}"/>`,
+      terror_noite: `<path d="M60 28c-16 0-27 12-27 27 0 10 5 18 12 22v8c0 3 2 5 5 5h20c3 0 5-2 5-5v-8c7-4 12-12 12-22 0-15-11-27-27-27z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2"/><ellipse cx="50" cy="56" rx="6" ry="7" fill="${p.bg2}"/><ellipse cx="70" cy="56" rx="6" ry="7" fill="${p.bg2}"/><path d="M56 69l4-6 4 6z" fill="${p.bg2}"/><path d="M50 82v6M57 82v6M64 82v6M71 82v6" stroke="${p.bg2}" stroke-width="2.5" stroke-linecap="round"/>`,
+      heroi_acao: `<path d="M34 86l38-38M40 90l-10-10M86 34L48 72" stroke="url(#${uid}_g)" stroke-width="7" stroke-linecap="round"/><path d="M86 86L48 48M80 90l10-10M34 34l38 38" stroke="${p.accent}" stroke-width="5" stroke-linecap="round" opacity="0.9"/><circle cx="60" cy="60" r="7" fill="${p.bg2}" stroke="${p.accent}" stroke-width="2.5"/>`,
+      mestre_tempo: `<circle cx="60" cy="62" r="26" fill="${p.bg2}" stroke="url(#${uid}_g)" stroke-width="6"/><path d="M51 28h18M60 28v8" stroke="url(#${uid}_g)" stroke-width="5" stroke-linecap="round"/><path d="M60 62V46M60 62l11 7" stroke="${p.accent}" stroke-width="4.5" stroke-linecap="round"/><circle cx="60" cy="62" r="3.5" fill="#fff"/>`,
+      leitor_sagrado: `<path d="M28 42c11-4 22-4 32 2 10-6 21-6 32-2v40c-11-4-22-4-32 2-10-6-21-6-32-2z" fill="url(#${uid}_g)" stroke="${p.rim3}" stroke-width="2" stroke-linejoin="round"/><path d="M60 44v40" stroke="${p.bg2}" stroke-width="3"/><path d="M36 53c6-2 12-2 18 0M36 62c6-2 12-2 18 0M66 53c6-2 12-2 18 0M66 62c6-2 12-2 18 0" stroke="${p.bg2}" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>`
+    };
+    const art = glyphs[c.id] || `<polygon points="60,28 69,48 91,51 75,66 79,88 60,77 41,88 45,66 29,51 51,48" fill="url(#${uid}_g)"/>`;
+
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtmlAch(c.nome)}">
+      <defs>
+        <radialGradient id="${uid}_bg" cx="35%" cy="28%" r="78%">
+          <stop offset="0%" stop-color="${p.bg1}"/>
+          <stop offset="100%" stop-color="${p.bg2}"/>
+        </radialGradient>
+        <linearGradient id="${uid}_rim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${p.rim1}"/>
+          <stop offset="48%" stop-color="${p.rim2}"/>
+          <stop offset="100%" stop-color="${p.rim3}"/>
+        </linearGradient>
+        <linearGradient id="${uid}_g" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="35%" stop-color="${p.accent}"/>
+          <stop offset="100%" stop-color="${p.rim2}"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="57" fill="url(#${uid}_bg)" stroke="url(#${uid}_rim)" stroke-width="5"/>
+      <circle cx="60" cy="60" r="49" fill="none" stroke="${p.accent}" stroke-width="1" stroke-dasharray="3 4" opacity="0.45"/>
+      <circle cx="60" cy="60" r="43" fill="none" stroke="${p.glow}" stroke-width="1.2" opacity="0.22"/>
+      ${art}
+    </svg>`;
+  }
+
+  function renderVisualMedalha(c) {
+    if (c.imagem) {
+      return `<img src="${c.imagem}" alt="${escapeHtmlAch(c.nome)}">`;
+    }
+    return `<div class="badge-emblem-3d raridade-${c.raridade}">${obterSvgEmblema(c)}</div>`;
+  }
 
   function calcularNivelConquistas(totalXp) {
     let current = CONQUISTAS_NIVEIS[0];
@@ -8445,14 +8555,35 @@ const STATE = {
       if (emblem) emblem.style.display = 'none';
     } else {
       if (icon) icon.style.display = 'none';
-      if (emblem) { emblem.textContent = c.icone || '🏆'; emblem.style.display = 'flex'; }
+      if (emblem) { emblem.innerHTML = obterSvgEmblema(c); emblem.style.display = 'flex'; }
     }
     if (title) title.textContent = c.nome;
     if (desc) desc.textContent = c.descricao;
     if (xp) xp.textContent = `+${c.xp} XP (${c.raridade.toUpperCase()})`;
 
-    toast.classList.remove('toast-hide');
+    toast.classList.remove('toast-hide', 'toast-platina', 'toast-ouro', 'toast-prata');
+    toast.classList.add(`toast-${c.raridade}`);
     toast.style.display = 'flex';
+
+    // Reiniciar barra regressiva de tempo e disparar faíscas metálicas
+    const timerBar = document.getElementById('achievement-toast-timer');
+    if (timerBar) {
+      timerBar.classList.remove('running');
+      void timerBar.offsetWidth;
+      timerBar.classList.add('running');
+    }
+    const sparksEl = document.getElementById('achievement-toast-sparks');
+    if (sparksEl) {
+      const sparkColor = c.raridade === 'platina' ? '#7dd3fc' : (c.raridade === 'prata' ? '#f3f4f6' : '#fde68a');
+      let sparksHtml = '';
+      for (let i = 0; i < 8; i++) {
+        const left = 10 + ((i * 11) % 80);
+        const tx = ((i % 2 === 0 ? 1 : -1) * (14 + (i * 5) % 24));
+        const ty = -(18 + (i * 7) % 28);
+        sparksHtml += `<span class="ach-spark" style="left:${left}%;bottom:10px;background:${sparkColor};color:${sparkColor};--tx:${tx}px;--ty:${ty}px;animation-delay:${i * 0.05}s;"></span>`;
+      }
+      sparksEl.innerHTML = sparksHtml;
+    }
 
     tocarSomConquista();
 
@@ -8520,6 +8651,7 @@ const STATE = {
       series: {},
       episodes: {},
       animes: {},
+      genres: {},
       books: {},
       channels: {},
       nightSessions: 0,
@@ -8538,6 +8670,7 @@ const STATE = {
       series: (raw.series && typeof raw.series === 'object') ? { ...raw.series } : {},
       episodes: (raw.episodes && typeof raw.episodes === 'object') ? { ...raw.episodes } : {},
       animes: (raw.animes && typeof raw.animes === 'object') ? { ...raw.animes } : {},
+      genres: (raw.genres && typeof raw.genres === 'object') ? { ...raw.genres } : {},
       books: (raw.books && typeof raw.books === 'object') ? { ...raw.books } : {},
       channels: (raw.channels && typeof raw.channels === 'object') ? { ...raw.channels } : {},
       nightSessions: Number(raw.nightSessions) || 0,
@@ -8562,6 +8695,7 @@ const STATE = {
       series: { ...a.series, ...b.series },
       episodes: { ...a.episodes, ...b.episodes },
       animes: { ...a.animes, ...b.animes },
+      genres: { ...a.genres, ...b.genres },
       books: { ...a.books, ...b.books },
       channels: { ...a.channels, ...b.channels },
       nightSessions: Math.max(a.nightSessions, b.nightSessions),
@@ -8665,6 +8799,16 @@ const STATE = {
     } else if (relYear && relYear < 1980) {
       desbloquearConquista('tunel_tempo', null, opts);
     }
+    // Gêneros TMDB (Terror 27, Ação 28 / Ação & Aventura 10759)
+    const genreIds = [];
+    if (meta && Array.isArray(meta.genres)) meta.genres.forEach(g => genreIds.push(Number(g.id)));
+    if (meta && Array.isArray(meta.genre_ids)) meta.genre_ids.forEach(id => genreIds.push(Number(id)));
+    if (stats && genreIds.length > 0) {
+      stats.genres = stats.genres || {};
+      genreIds.forEach(gid => { if (gid) stats.genres[gid] = Date.now(); });
+    }
+    if (genreIds.includes(27)) desbloquearConquista('terror_noite', null, opts);
+    if (genreIds.includes(28) || genreIds.includes(10759)) desbloquearConquista('heroi_acao', null, opts);
   }
 
   function avaliarMarcosPorStats(stats, silent = false) {
@@ -8673,6 +8817,8 @@ const STATE = {
     const seriesCount = Object.keys(stats.series || {}).length;
     const epCount = Object.keys(stats.episodes || {}).length;
     const animeCount = Object.keys(stats.animes || {}).length;
+    const bookCount = Object.keys(stats.books || {}).length;
+    const totalMinutes = Number(stats.totalMinutes) || 0;
 
     if (movieCount >= 1) desbloquearConquista('primeira_sessao', null, opts);
     if (movieCount >= 5) desbloquearConquista('cinefilo_5', null, opts);
@@ -8680,6 +8826,8 @@ const STATE = {
     if (epCount >= 10) desbloquearConquista('mestre_episodios', null, opts);
     if (animeCount >= 3) desbloquearConquista('universo_animado', null, opts);
     if (movieCount >= 1 && seriesCount >= 1 && animeCount >= 1) desbloquearConquista('explorador_darkflix', null, opts);
+    if (totalMinutes >= 60) desbloquearConquista('mestre_tempo', null, opts);
+    if (bookCount >= 1) desbloquearConquista('leitor_sagrado', null, opts);
   }
 
   // Avaliação principal chamada a partir de 30s de reprodução real no player
@@ -8778,6 +8926,7 @@ const STATE = {
       stats.books[key] = Date.now();
       salvarStatsPerfil(stats, profileId);
     }
+    desbloquearConquista('leitor_sagrado');
     const titleLower = `${book.title || ''} ${book.author || ''}`.toLowerCase();
     if (/\b(saint seiya|cavaleiros do zod[ií]aco)\b/i.test(titleLower)) {
       desbloquearConquista('armadura_ouro');
@@ -8978,12 +9127,59 @@ const STATE = {
 
     let unlockedCount = 0;
     let totalXp = 0;
+    const tierTotals = { platina: 0, ouro: 0, prata: 0 };
+    const tierUnlocked = { platina: 0, ouro: 0, prata: 0 };
     CONQUISTAS_CATALOGO.forEach(c => {
+      if (tierTotals[c.raridade] !== undefined) tierTotals[c.raridade]++;
       if (achievements[c.id]) {
         unlockedCount++;
         totalXp += c.xp;
+        if (tierUnlocked[c.raridade] !== undefined) tierUnlocked[c.raridade]++;
       }
     });
+
+    // Atualizar mini-contadores de Platina / Ouro / Prata
+    const platEl = document.getElementById('ach-count-platina');
+    const ouroEl = document.getElementById('ach-count-ouro');
+    const prataEl = document.getElementById('ach-count-prata');
+    if (platEl) platEl.textContent = `💎 Platina: ${tierUnlocked.platina} / ${tierTotals.platina}`;
+    if (ouroEl) ouroEl.textContent = `🥇 Ouro: ${tierUnlocked.ouro} / ${tierTotals.ouro}`;
+    if (prataEl) prataEl.textContent = `🥈 Prata: ${tierUnlocked.prata} / ${tierTotals.prata}`;
+
+    // Destaque dinâmico: próxima relíquia mais perto de desbloquear
+    const spotlightEl = document.getElementById('achievements-next-spotlight');
+    if (spotlightEl) {
+      let bestNext = null;
+      let bestPct = -1;
+      CONQUISTAS_CATALOGO.forEach(c => {
+        if (achievements[c.id]) return;
+        if (c.metaProgresso) {
+          const cur = Math.min(c.metaProgresso.target, Math.max(0, c.metaProgresso.get(stats) || 0));
+          const pct = cur / c.metaProgresso.target;
+          if (pct > bestPct) { bestPct = pct; bestNext = { c, cur, target: c.metaProgresso.target, label: c.metaProgresso.label }; }
+        }
+      });
+      if (!bestNext) {
+        const firstLocked = CONQUISTAS_CATALOGO.find(c => !achievements[c.id]);
+        if (firstLocked) bestNext = { c: firstLocked, cur: 0, target: 1, label: 'objetivo' };
+      }
+      if (bestNext) {
+        const spThumb = document.getElementById('spotlight-badge-thumb');
+        const spTitle = document.getElementById('spotlight-title');
+        const spLabel = document.getElementById('spotlight-progress-label');
+        const spFill = document.getElementById('spotlight-fill');
+        const spHint = document.getElementById('spotlight-hint');
+        if (spThumb) spThumb.innerHTML = bestNext.c.imagem ? `<img src="${bestNext.c.imagem}" alt="${escapeHtmlAch(bestNext.c.nome)}">` : obterSvgEmblema(bestNext.c);
+        if (spTitle) spTitle.textContent = bestNext.c.nome;
+        if (spLabel) spLabel.textContent = `${bestNext.cur} / ${bestNext.target} ${bestNext.label}`;
+        if (spFill) spFill.style.width = `${Math.round((bestNext.cur / bestNext.target) * 100)}%`;
+        if (spHint) spHint.textContent = bestNext.c.dica;
+        spotlightEl.onclick = () => window.abrirDetalheConquista(bestNext.c.id);
+        spotlightEl.style.display = 'flex';
+      } else {
+        spotlightEl.style.display = 'none';
+      }
+    }
 
     // Atualizar contadores, nível e resumo de consumo
     const countEl = document.getElementById('achievements-unlocked-count');
@@ -9058,30 +9254,29 @@ const STATE = {
           `;
         }
 
-        const badgeVisualHtml = c.imagem
-          ? `<img src="${c.imagem}" alt="${c.nome}">`
-          : `<div class="badge-emblem-3d raridade-${c.raridade}"><span>${c.icone || '🏆'}</span></div>`;
+        const badgeVisualHtml = renderVisualMedalha(c);
 
         cardsHtml += `
-          <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'}">
-            <span class="achievement-category-tag">${c.categoria}</span>
+          <div class="achievement-card ${isUnlocked ? 'unlocked' : 'locked'} raridade-${c.raridade}" onclick="window.abrirDetalheConquista('${c.id}')">
+            <span class="achievement-category-tag">${escapeHtmlAch(c.categoria)}</span>
             <span class="achievement-rarity ${c.raridade}">${c.raridade}</span>
             <div class="badge-visual">
               ${badgeVisualHtml}
             </div>
-            <h4 class="achievement-name">${c.nome}</h4>
-            <p class="achievement-description">${c.descricao}</p>
+            <h4 class="achievement-name">${escapeHtmlAch(c.nome)}</h4>
+            <p class="achievement-description">${escapeHtmlAch(c.descricao)}</p>
             ${isUnlocked && unlockedDateStr ? `<div class="achievement-unlocked-date">✓ Desbloqueada em ${unlockedDateStr} • +${c.xp} XP</div>` : ''}
             ${progressHtml}
             ${isUnlocked ? `
-              <button type="button" class="btn-equip-badge ${isEquipped ? 'equipped' : ''}" onclick="window.equiparBadgeClick('${c.id}')">
+              <button type="button" class="btn-equip-badge ${isEquipped ? 'equipped' : ''}" onclick="event.stopPropagation(); window.equiparBadgeClick('${c.id}')">
                 ${isEquipped ? '✓ Equipado no Avatar' : '⭐ Equipar no Avatar'}
               </button>
             ` : `
               <div class="achievement-hint">
-                <strong>Como desbloquear:</strong> ${c.dica}
+                <strong>Como desbloquear:</strong> ${escapeHtmlAch(c.dica)}
               </div>
             `}
+            <div class="ach-card-hint-cta">Clique para ver detalhes${isUnlocked ? ' e compartilhar' : ''}</div>
           </div>
         `;
       });
@@ -9107,7 +9302,7 @@ const STATE = {
         if (bannerEmblem) bannerEmblem.style.display = 'none';
       } else {
         if (bannerImg) bannerImg.style.display = 'none';
-        if (bannerEmblem) { bannerEmblem.textContent = equippedObj.icone || '🏆'; bannerEmblem.style.display = 'flex'; }
+        if (bannerEmblem) { bannerEmblem.innerHTML = obterSvgEmblema(equippedObj); bannerEmblem.style.display = 'flex'; }
       }
       if (unequipBtn) unequipBtn.style.display = 'inline-flex';
     } else if (bannerTitle && bannerDesc) {
@@ -9117,6 +9312,224 @@ const STATE = {
       if (unequipBtn) unequipBtn.style.display = 'none';
     }
   }
+
+  // ---------- Inspector de Detalhes & Gerador de Card Compartilhável (PNG) ----------
+  function fecharDetalheConquista() {
+    const ov = document.getElementById('achievement-detail-overlay');
+    if (ov) ov.style.display = 'none';
+  }
+
+  function abrirDetalheConquista(conquistaId) {
+    const c = CONQUISTAS_CATALOGO.find(item => item.id === conquistaId);
+    const ov = document.getElementById('achievement-detail-overlay');
+    if (!c || !ov) return;
+
+    const profileId = getProfileIdSeguro();
+    const achievements = obterConquistasPerfil(profileId);
+    const stats = obterStatsPerfil(profileId);
+    const unlockData = achievements[c.id];
+    const isUnlocked = !!unlockData;
+    const equippedId = (STATE.currentProfile && STATE.currentProfile.equippedBadge) || localStorage.getItem(`darkflix_equipped_badge_${profileId}`) || '';
+    const isEquipped = equippedId === c.id;
+
+    const aura = document.getElementById('ach-detail-aura');
+    const medal = document.getElementById('ach-detail-medal');
+    const cat = document.getElementById('ach-detail-category');
+    const rar = document.getElementById('ach-detail-rarity');
+    const xp = document.getElementById('ach-detail-xp');
+    const title = document.getElementById('ach-detail-title');
+    const desc = document.getElementById('ach-detail-desc');
+    const status = document.getElementById('ach-detail-status');
+    const equipBtn = document.getElementById('ach-detail-equip-btn');
+    const shareBtn = document.getElementById('ach-detail-share-btn');
+
+    if (aura) aura.className = `ach-detail-aura ${c.raridade}`;
+    if (medal) {
+      medal.className = `ach-detail-medal ${c.raridade}${isUnlocked ? '' : ' locked'}`;
+      medal.innerHTML = c.imagem ? `<img src="${c.imagem}" alt="${escapeHtmlAch(c.nome)}">` : obterSvgEmblema(c);
+    }
+    if (cat) cat.textContent = c.categoria;
+    if (rar) { rar.className = `achievement-rarity ${c.raridade}`; rar.textContent = c.raridade; }
+    if (xp) xp.textContent = `+${c.xp} XP`;
+    if (title) title.textContent = c.nome;
+    if (desc) desc.textContent = c.descricao;
+
+    if (status) {
+      if (isUnlocked) {
+        status.innerHTML = `<div class="achievement-unlocked-date" style="margin:0;font-size:0.78rem;">✓ Desbloqueada em ${formatarDataConquista(unlockData.desbloqueadoEm)}</div>`;
+      } else if (c.metaProgresso) {
+        const cur = Math.min(c.metaProgresso.target, Math.max(0, c.metaProgresso.get(stats) || 0));
+        const pct = Math.min(100, Math.round((cur / c.metaProgresso.target) * 100));
+        status.innerHTML = `
+          <div class="achievement-progress-wrap" style="margin:0;">
+            <div class="achievement-progress-meta"><span>Progresso</span><span>${cur} / ${c.metaProgresso.target} ${c.metaProgresso.label}</span></div>
+            <div class="achievement-progress-track"><div class="achievement-progress-fill" style="width:${pct}%;"></div></div>
+          </div>
+          <div class="achievement-hint" style="margin-top:10px;"><strong>Dica:</strong> ${escapeHtmlAch(c.dica)}</div>`;
+      } else {
+        status.innerHTML = `<div class="achievement-hint"><strong>Como desbloquear:</strong> ${escapeHtmlAch(c.dica)}</div>`;
+      }
+    }
+
+    if (equipBtn) {
+      if (isUnlocked) {
+        equipBtn.style.display = 'flex';
+        equipBtn.className = `btn-equip-badge ${isEquipped ? 'equipped' : ''}`;
+        equipBtn.textContent = isEquipped ? '✓ Equipado no Avatar' : '⭐ Equipar no Avatar';
+        equipBtn.onclick = () => { equiparInsigniaPerfil(c.id); abrirDetalheConquista(c.id); };
+      } else {
+        equipBtn.style.display = 'none';
+      }
+    }
+
+    if (shareBtn) {
+      if (isUnlocked) {
+        shareBtn.style.display = 'block';
+        shareBtn.onclick = () => compartilharConquista(c.id);
+      } else {
+        shareBtn.style.display = 'none';
+      }
+    }
+
+    ov.style.display = 'flex';
+  }
+
+  async function compartilharConquista(conquistaId) {
+    const c = CONQUISTAS_CATALOGO.find(item => item.id === conquistaId);
+    if (!c) return;
+    const profileId = getProfileIdSeguro();
+    const achievements = obterConquistasPerfil(profileId);
+    const unlockData = achievements[c.id];
+    const totalXp = CONQUISTAS_CATALOGO.reduce((sum, item) => sum + (achievements[item.id] ? item.xp : 0), 0);
+    const lvl = calcularNivelConquistas(totalXp);
+    const playerName = (STATE.currentProfile && STATE.currentProfile.name) || 'Espectador';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 560;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const accent = c.raridade === 'platina' ? '#38bdf8' : (c.raridade === 'prata' ? '#d1d5db' : '#fbbf24');
+    const bgGrad = ctx.createRadialGradient(280, 260, 40, 540, 280, 760);
+    bgGrad.addColorStop(0, c.raridade === 'platina' ? '#0f2842' : (c.raridade === 'prata' ? '#242934' : '#3a250a'));
+    bgGrad.addColorStop(0.55, '#0d1018');
+    bgGrad.addColorStop(1, '#05060a');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1080, 560);
+
+    // Moldura elegante
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(26, 26, 1028, 508);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(38, 38, 1004, 484);
+
+    // Desenhar medalha circular (foto 3D ou emblema SVG)
+    const cx = 240, cy = 280, r = 132;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent;
+    ctx.shadowBlur = 35;
+    ctx.fill();
+    ctx.restore();
+
+    const loadImg = (src) => new Promise((resolve) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+
+    const medalSrc = c.imagem
+      ? c.imagem
+      : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(obterSvgEmblema(c))}`;
+    const medalImg = await loadImg(medalSrc);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    if (medalImg) ctx.drawImage(medalImg, cx - r, cy - r, r * 2, r * 2);
+    else { ctx.fillStyle = '#111827'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
+    ctx.restore();
+
+    // Textos da conquista
+    ctx.fillStyle = '#e50914';
+    ctx.font = '900 32px Arial, sans-serif';
+    ctx.fillText('DARKFLIX', 430, 108);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = '700 16px Arial, sans-serif';
+    ctx.fillText('CONQUISTA DESBLOQUEADA', 430, 146);
+
+    ctx.fillStyle = accent;
+    ctx.font = '800 18px Arial, sans-serif';
+    ctx.fillText(`${c.raridade.toUpperCase()}  •  +${c.xp} XP  •  ${c.categoria.toUpperCase()}`, 430, 198);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 44px Arial, sans-serif';
+    ctx.fillText(c.nome, 430, 260, 580);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '400 22px Arial, sans-serif';
+    const words = c.descricao.split(' ');
+    let line = '', y = 310;
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > 560 && line) { ctx.fillText(line, 430, y); line = w; y += 30; }
+      else line = test;
+    }
+    if (line) ctx.fillText(line, 430, y);
+
+    // Rodapé com nome do perfil, nível e data
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath();
+    ctx.moveTo(430, 415);
+    ctx.lineTo(1000, 415);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 22px Arial, sans-serif';
+    ctx.fillText(playerName, 430, 456);
+    ctx.fillStyle = accent;
+    ctx.font = '700 18px Arial, sans-serif';
+    ctx.fillText(`Nível ${lvl.level} • ${lvl.nome} • ${totalXp} XP`, 430, 488);
+
+    const dateLabel = unlockData ? formatarDataConquista(unlockData.desbloqueadoEm) : formatarDataConquista(Date.now());
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.font = '600 17px Arial, sans-serif';
+    ctx.fillText(dateLabel, 905, 488);
+
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const filename = `darkflix-conquista-${c.id}.png`;
+      try {
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: `DarkFlix — ${c.nome}`, text: `Desbloqueei "${c.nome}" na DarkFlix! (+${c.xp} XP)`, files: [file] });
+          return;
+        }
+      } catch (err) {}
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('Card da conquista salvo em PNG! Compartilhe com seus amigos.', 'success');
+    }, 'image/png');
+  }
+
+  window.abrirDetalheConquista = abrirDetalheConquista;
+  window.fecharDetalheConquista = fecharDetalheConquista;
+  window.compartilharConquista = compartilharConquista;
 
   // Helper global para click nos botões de equipar
   window.equiparBadgeClick = (id) => {
@@ -9414,7 +9827,12 @@ const STATE = {
         return true;
       }
 
-      // 3. Fechar modal de conquistas
+      // 3. Fechar detalhe de conquista ou modal de conquistas
+      const achDetailOv = document.getElementById('achievement-detail-overlay');
+      if (achDetailOv && achDetailOv.style.display === 'flex') {
+        fecharDetalheConquista();
+        return true;
+      }
       const achModal = document.getElementById('achievements-modal');
       if (achModal && achModal.classList.contains('active')) {
         const closeBtn = document.getElementById('achievements-close-btn');
@@ -10461,6 +10879,18 @@ const STATE = {
       });
     }
 
+    const achDetailCloseBtn = document.getElementById('ach-detail-close-btn');
+    if (achDetailCloseBtn) {
+      achDetailCloseBtn.onclick = () => fecharDetalheConquista();
+    }
+
+    const achDetailOverlay = document.getElementById('achievement-detail-overlay');
+    if (achDetailOverlay) {
+      achDetailOverlay.addEventListener('click', (e) => {
+        if (e.target === achDetailOverlay) fecharDetalheConquista();
+      });
+    }
+
     DOM.btnManageProfiles.onclick = (e) => {
       e.preventDefault();
       toggleManageProfilesMode();
@@ -10800,7 +11230,7 @@ const STATE = {
           <div class="profile-avatar-wrapper">
             <img src="${p.avatar || PRESET_AVATARS[0].url}" alt="${p.name}">
             ${hasPin ? `<div class="profile-lock-icon" title="Perfil com PIN"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>` : ''}
-            ${equippedBadge ? `<div class="profile-avatar-badge-emblem" title="Insígnia: ${equippedBadge.nome}">${equippedBadge.imagem ? `<img src="${equippedBadge.imagem}" alt="${equippedBadge.nome}">` : `<div class="profile-avatar-badge-emblem-icon">${equippedBadge.icone || '🏆'}</div>`}</div>` : ''}
+            ${equippedBadge ? `<div class="profile-avatar-badge-emblem" title="Insígnia: ${escapeHtmlAch(equippedBadge.nome)}">${equippedBadge.imagem ? `<img src="${equippedBadge.imagem}" alt="${escapeHtmlAch(equippedBadge.nome)}">` : `<div class="profile-avatar-badge-emblem-icon">${obterSvgEmblema(equippedBadge)}</div>`}</div>` : ''}
           </div>
           <div class="profile-name">${p.name}</div>
           ${equippedBadge ? `<div class="profile-badge-caption" title="${equippedBadge.nome}">🏆 ${equippedBadge.nome}</div>` : ''}
@@ -10928,8 +11358,8 @@ const STATE = {
       const equippedBadge = equippedBadgeId ? CONQUISTAS_CATALOGO.find(c => c.id === equippedBadgeId) : null;
       if (equippedBadge) {
         headerProfileName.innerHTML = equippedBadge.imagem
-          ? `${STATE.currentProfile.name} <img src="${equippedBadge.imagem}" class="header-equipped-badge" title="Insígnia: ${equippedBadge.nome}">`
-          : `${STATE.currentProfile.name} <span class="header-equipped-badge header-equipped-badge-emblem" title="Insígnia: ${equippedBadge.nome}">${equippedBadge.icone || '🏆'}</span>`;
+          ? `${escapeHtmlAch(STATE.currentProfile.name)} <img src="${equippedBadge.imagem}" class="header-equipped-badge" title="Insígnia: ${escapeHtmlAch(equippedBadge.nome)}">`
+          : `${escapeHtmlAch(STATE.currentProfile.name)} <span class="header-equipped-badge header-equipped-badge-emblem" title="Insígnia: ${escapeHtmlAch(equippedBadge.nome)}">${obterSvgEmblema(equippedBadge)}</span>`;
       } else {
         headerProfileName.textContent = STATE.currentProfile.name;
       }

@@ -18,7 +18,7 @@
   <meta name="description" content="DarkFlix - Sua plataforma de streaming premium. Assista filmes e séries sem cadastro, com qualidade cinematográfica.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>DarkFlix — Filmes & Séries</title>
-  <link rel="stylesheet" href="style.css?v=3.4.0">
+  <link rel="stylesheet" href="style.css?v=3.5.0">
   <link rel="icon" href="assets/favicon1.jpg">
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
 </head>
@@ -863,7 +863,7 @@
         </div>
         <div class="achievements-stats-card">
           <div class="achievements-stat-item">
-            <span class="stat-num" id="achievements-unlocked-count">0 / 16</span>
+            <span class="stat-num" id="achievements-unlocked-count">0 / 20</span>
             <span class="stat-label">Desbloqueadas</span>
           </div>
           <div class="achievements-stat-divider"></div>
@@ -888,6 +888,11 @@
         <div class="achievements-level-track">
           <div class="achievements-level-fill" id="achievements-level-fill" style="width: 0%;"></div>
         </div>
+        <div class="achievements-rarity-strip" id="achievements-rarity-strip">
+          <span class="rarity-pill-count platina" id="ach-count-platina">💎 Platina: 0 / 6</span>
+          <span class="rarity-pill-count ouro" id="ach-count-ouro">🥇 Ouro: 0 / 10</span>
+          <span class="rarity-pill-count prata" id="ach-count-prata">🥈 Prata: 0 / 4</span>
+        </div>
       </div>
 
       <!-- Vitrine de Insígnia Equipada -->
@@ -902,6 +907,22 @@
           <p id="equipped-badge-desc">Escolha uma insígnia desbloqueada abaixo e clique em "Equipar no Avatar" para exibi-la!</p>
         </div>
         <button type="button" class="btn-unequip-badge" id="btn-unequip-badge" style="display: none;">Remover</button>
+      </div>
+
+      <!-- Destaque: Próxima Relíquia Mais Perto de Desbloquear -->
+      <div class="achievements-next-spotlight" id="achievements-next-spotlight" style="display: none;">
+        <div class="spotlight-badge-thumb" id="spotlight-badge-thumb"></div>
+        <div class="spotlight-body">
+          <span class="spotlight-eyebrow">🎯 PRÓXIMA RELÍQUIA</span>
+          <div class="spotlight-title-row">
+            <strong id="spotlight-title">—</strong>
+            <span id="spotlight-progress-label">0 / 1</span>
+          </div>
+          <div class="spotlight-track">
+            <div class="spotlight-fill" id="spotlight-fill" style="width: 0%;"></div>
+          </div>
+          <small id="spotlight-hint">—</small>
+        </div>
       </div>
 
       <!-- Filtros de Conquistas -->
@@ -937,11 +958,32 @@
           </div>
         </div>
       </details>
+      <!-- Overlay de Detalhes & Compartilhamento de Conquista -->
+      <div class="ach-detail-overlay" id="achievement-detail-overlay" style="display: none;">
+        <div class="ach-detail-card" id="achievement-detail-card">
+          <button type="button" class="ach-detail-close" id="ach-detail-close-btn">✕</button>
+          <div class="ach-detail-aura" id="ach-detail-aura"></div>
+          <div class="ach-detail-medal" id="ach-detail-medal"></div>
+          <div class="ach-detail-badges-row">
+            <span class="ach-detail-category" id="ach-detail-category">Categoria</span>
+            <span class="achievement-rarity ouro" id="ach-detail-rarity">ouro</span>
+            <span class="ach-detail-xp" id="ach-detail-xp">+50 XP</span>
+          </div>
+          <h3 class="ach-detail-title" id="ach-detail-title">Título</h3>
+          <p class="ach-detail-desc" id="ach-detail-desc">Descrição</p>
+          <div class="ach-detail-status" id="ach-detail-status"></div>
+          <div class="ach-detail-actions">
+            <button type="button" class="btn-equip-badge" id="ach-detail-equip-btn">⭐ Equipar no Avatar</button>
+            <button type="button" class="btn-share-badge" id="ach-detail-share-btn" style="display: none;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Compartilhar Card</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ============ ACHIEVEMENTS FLOATING NOTIFICATION (PS5 / XBOX STYLE) ============ -->
   <div id="achievement-toast" class="achievement-toast" style="display: none;">
+    <div class="achievement-toast-sparks" id="achievement-toast-sparks"></div>
     <div class="achievement-toast-glow"></div>
     <div class="achievement-toast-icon-wrap" id="achievement-toast-icon-wrap">
       <img id="achievement-toast-icon" src="assets/badges/stranger_phone.jpg" alt="Conquista">
@@ -949,12 +991,13 @@
     </div>
     <div class="achievement-toast-content">
       <div class="achievement-toast-tag">
-        <span class="trophy-symbol">🏆</span> CONQUISTA DESBLOQUEADA!
+        <span class="trophy-symbol">🏆</span> <span id="achievement-toast-label">CONQUISTA DESBLOQUEADA!</span>
       </div>
       <h4 class="achievement-toast-title" id="achievement-toast-title">Detetive de Hawkins</h4>
       <p class="achievement-toast-desc" id="achievement-toast-desc">Você sobreviveu ao Mundo Invertido!</p>
       <span class="achievement-toast-xp" id="achievement-toast-xp">+50 XP</span>
     </div>
+    <div class="achievement-toast-timer" id="achievement-toast-timer"></div>
   </div>
 
   <!-- ============ PIN PAD MODAL ============ -->
@@ -1271,6 +1314,6 @@
 
   <!-- Scripts -->
   <script src="movies-data.js?v=11.7.0"></script>
-  <script type="module" src="app.js?v=11.14.0"></script>
+  <script type="module" src="app.js?v=11.15.0"></script>
 </body>
 </html>
