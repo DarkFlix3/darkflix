@@ -17,7 +17,7 @@ const PROVIDERS = {
   globoplay: [307],
 };
 
-const NON_LATIN_RE = /[\u0900-\u097F\u0600-\u06FF\u0400-\u04FF\u0590-\u05FF\u3000-\u9FFF]/;
+const NON_LATIN_RE = /[\u0900-\u097F\u0600-\u06FF\u0400-\u04FF\u0590-\u05FF\u3000-\u9FFF\uAC00-\uD7AF]/;
 
 async function tmdb(endpoint, params = {}) {
   const qs = new URLSearchParams({

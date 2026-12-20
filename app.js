@@ -264,6 +264,13 @@ const STATE = {
   watchInterval: null,
   currentWatchItem: null,
   nextEpisodeInfo: null,
+  sessionConsecutiveEpisodes: 0,
+  sessionSeriesStreaks: {},
+  _sessionCreditedKeys: {},
+  _advancingEpisode: false,
+  watchMetaCache: {},
+  achievementFilter: 'todas',
+  bookReadTimer: null,
   devicesListenerRef: null,
   adminVisitsListener: null,
   adminUniqueDevicesListener: null,
@@ -1232,7 +1239,9 @@ const STATE = {
           { type: 'tv', id: 320759 }, // Além do que os Olhos Veem
           { type: 'tv', id: 244447 }, // Casadas e Caçadoras
           { type: 'movie', id: 1402181 }, // Scene
-          { type: 'movie', id: 1559982 } // Uma Pitada de Açúcar
+          { type: 'movie', id: 1559982 }, // Uma Pitada de Açúcar
+          { type: 'movie', id: 1760714 }, // Os Crentes
+          { type: 'movie', id: 1780021 } // Outro Fiasco de Férias
         ],
         hbomax: [
           { type: 'tv', id: 220542 }, // Diários de uma Apotecária
@@ -1264,7 +1273,6 @@ const STATE = {
           { type: 'tv', id: 320507 }, // A Vida Secreta das Esposas Mórmons: Orange Country
           { type: 'tv', id: 288120 }, // O Jogo de Viena
           { type: 'tv', id: 340053 }, // Looksmaxxing: Até a Morte
-          { type: 'tv', id: 340321 }, // 스타일 워즈
           { type: 'movie', id: 617126 }, // Quarteto Fantástico: Primeiros Passos
           { type: 'tv', id: 279246 }, // A Imperatriz Se Casou Novamente
           { type: 'movie', id: 1084244 }, // Toy Story 5
@@ -1716,7 +1724,7 @@ const STATE = {
 
     // 4. Bloquear títulos com caracteres não-latinos estranhos (ex: Hindi/Devanagari, Árabe, Cirílico, CJK)
     const title = item.title || item.name || '';
-    const hasNonLatinScripts = /[\u0900-\u097F\u0600-\u06FF\u0400-\u04FF\u0590-\u05FF\u3000-\u9FFF]/;
+    const hasNonLatinScripts = /[\u0900-\u097F\u0600-\u06FF\u0400-\u04FF\u0590-\u05FF\u3000-\u9FFF\uAC00-\uD7AF]/;
     if (hasNonLatinScripts.test(title)) return false;
 
     return true;
@@ -1727,7 +1735,7 @@ const STATE = {
     if (!item) return false;
     if (!item.poster_path || !item.backdrop_path) return false;
     const title = item.title || item.name || '';
-    const hasNonLatinScripts = /[\u0900-\u097F\u0600-\u06FF\u0400-\u04FF\u0590-\u05FF\u3000-\u9FFF]/;
+    const hasNonLatinScripts = /[\u0900-\u097F\u0600-\u06FF\u0400-\u04FF\u0590-\u05FF\u3000-\u9FFF\uAC00-\uD7AF]/;
     if (hasNonLatinScripts.test(title)) return false;
     return true;
   }
@@ -2479,9 +2487,25 @@ const STATE = {
     modal.style.display = 'flex';
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
+
+    // Rastrear leitura de livros/HQs para conquistas (ex.: Cavaleiros do Zodíaco / Saint Seiya)
+    if (STATE.bookReadTimer) {
+      clearTimeout(STATE.bookReadTimer);
+      STATE.bookReadTimer = null;
+    }
+    STATE.bookReadTimer = setTimeout(() => {
+      const m = document.getElementById('book-reader-modal') || DOM.bookReaderModal;
+      if (m && m.classList.contains('active')) {
+        registrarLeituraConquista(book);
+      }
+    }, 15000);
   }
 
   function closeBookReader() {
+    if (STATE.bookReadTimer) {
+      clearTimeout(STATE.bookReadTimer);
+      STATE.bookReadTimer = null;
+    }
     const modal = document.getElementById('book-reader-modal') || DOM.bookReaderModal;
     const iframe = document.getElementById('book-reader-iframe') || DOM.bookReaderIframe;
     if (iframe) iframe.src = '';
@@ -5356,13 +5380,8 @@ const STATE = {
     const next = STATE.nextEpisodeInfo;
     resetNextEpisodeUI();
 
-    STATE.sessionConsecutiveEpisodes = (STATE.sessionConsecutiveEpisodes || 1) + 1;
-    if (STATE.sessionConsecutiveEpisodes >= 5) {
-      desbloquearConquista('maratona');
-    }
-    if (Number(next.tmdbId) === 66732 && STATE.sessionConsecutiveEpisodes >= 3) {
-      desbloquearConquista('demogorgon');
-    }
+    // Sinaliza troca direta de episódio para preservar sequência de maratona
+    STATE._advancingEpisode = true;
 
     showToast(`🍿 Iniciando: T${next.season}:E${next.episode} — ${next.title}`, 'info');
 
@@ -5501,6 +5520,20 @@ const STATE = {
       });
     }
 
+    // Controle de sequência de maratona (reseta apenas quando NÃO veio do botão "Próximo Episódio")
+    if (!STATE._advancingEpisode) {
+      STATE.sessionConsecutiveEpisodes = 0;
+      STATE.sessionSeriesStreaks = {};
+      STATE._sessionCreditedKeys = {};
+    }
+    STATE._advancingEpisode = false;
+
+    // Capturar metadados confiáveis apenas se corresponderem ao mesmo ID assistido
+    const matchingDetail = (STATE.currentMovieDetail && Number(STATE.currentMovieDetail.id) === Number(tmdbId))
+      ? STATE.currentMovieDetail
+      : null;
+    const cachedMeta = STATE.watchMetaCache[`${type}_${tmdbId}`] || matchingDetail || null;
+
     // Start watch tracker state
     STATE.watchStart = Date.now();
     STATE.currentWatchItem = {
@@ -5510,8 +5543,21 @@ const STATE = {
       season: season ? parseInt(season) : null,
       episode: episode ? parseInt(episode) : null,
       initialElapsedTime: initialElapsedTime,
-      runtimeSeconds: runtimeSeconds
+      runtimeSeconds: runtimeSeconds,
+      meta: cachedMeta,
+      pageAtStart: STATE.currentPage,
+      achCredited: false,
+      lastMinuteRecorded: 0
     };
+
+    // Buscar metadados oficiais do TMDB para detecção precisa (evita depender de modal aberto anteriormente)
+    if (type !== 'canal' && !cachedMeta) {
+      obterMetadadosMidia(tmdbId, type).then(meta => {
+        if (meta && STATE.currentWatchItem && Number(STATE.currentWatchItem.id) === Number(tmdbId) && STATE.currentWatchItem.type === type) {
+          STATE.currentWatchItem.meta = meta;
+        }
+      }).catch(() => {});
+    }
 
     // Track progress every 15 seconds
     STATE.watchInterval = setInterval(() => {
@@ -5531,59 +5577,13 @@ const STATE = {
             episode: STATE.currentWatchItem.episode
           });
 
-          // Verificar conquistas automáticas durante a reprodução legítima (a partir de 30s)
+          // Avaliar conquistas e estatísticas reais a partir de 30s de reprodução ativa
           if (elapsedSeconds >= 30) {
-            // 1. Coruja Noturna: reprodução ativa entre 02h e 05h da madrugada
-            const currentHour = new Date().getHours();
-            if (currentHour >= 2 && currentHour <= 5) {
-              desbloquearConquista('coruja_noturna');
-            }
-
-            const currentWatchId = Number(STATE.currentWatchItem.id);
-            const currentTitleLower = (STATE.currentWatchItem.title || '').toLowerCase();
-
-            // 2. Stranger Things: Detetive de Hawkins (TMDB 66732)
-            if (currentWatchId === 66732) {
-              desbloquearConquista('stranger_phone');
-            }
-
-            // 3. The Boys: Composto V (TMDB 76479)
-            if (currentWatchId === 76479 || currentTitleLower.includes('the boys')) {
-              desbloquearConquista('composto_v');
-            }
-
-            // 4. Breaking Bad: O Químico Lendário (TMDB 1396)
-            if (currentWatchId === 1396 || currentTitleLower.includes('breaking bad')) {
-              desbloquearConquista('heisenberg');
-            }
-
-            // 5. Cavaleiros do Zodíaco: Armadura de Ouro (TMDB 128456 ou 46261)
-            if (currentWatchId === 128456 || currentWatchId === 46261 || currentTitleLower.includes('saint seiya') || currentTitleLower.includes('cavaleiros do zod')) {
-              desbloquearConquista('armadura_ouro');
-            }
-
-            // 6. Desenhos & Animes: Guerreiro Z Lendário
-            const isAnimeOrAnimation = STATE.currentPage === 'animes' ||
-              (STATE.currentMovieDetail && STATE.currentMovieDetail.genres && STATE.currentMovieDetail.genres.some(g => g.id === 16)) ||
-              currentTitleLower.includes('dragon ball') || currentTitleLower.includes('naruto') ||
-              currentTitleLower.includes('one piece') || currentTitleLower.includes('mônica') ||
-              currentTitleLower.includes('demon slayer') || currentTitleLower.includes('jujutsu') ||
-              currentTitleLower.includes('aranhaverso') || currentTitleLower.includes('mario');
-
-            if (isAnimeOrAnimation) {
-              desbloquearConquista('esfera_dragao');
-            }
-
-            // 7. Lançamentos Recentes (a partir de 2024) ou Clássicos (< 1980)
-            if (STATE.currentMovieDetail && STATE.currentMovieDetail.release_date) {
-              const relYear = parseInt(STATE.currentMovieDetail.release_date.substring(0, 4));
-              if (relYear && relYear >= 2024) {
-                desbloquearConquista('estreia_cinema');
-              } else if (relYear && relYear < 1980) {
-                desbloquearConquista('tunel_tempo');
-              }
-            }
+            avaliarConquistasReproducao(STATE.currentWatchItem, elapsedSeconds);
           }
+        } else if (elapsedSeconds >= 60 && !STATE.currentWatchItem.achCredited) {
+          STATE.currentWatchItem.achCredited = true;
+          registrarCanalConquista(STATE.currentWatchItem.id);
         }
       }
     }, 15000);
@@ -5828,6 +5828,10 @@ const STATE = {
 
     resetNextEpisodeUI();
     STATE.nextEpisodeInfo = null;
+    STATE.sessionConsecutiveEpisodes = 0;
+    STATE.sessionSeriesStreaks = {};
+    STATE._sessionCreditedKeys = {};
+    STATE._advancingEpisode = false;
 
     DOM.cinemaMode.classList.remove('active');
     DOM.cinemaIframe.src = '';
