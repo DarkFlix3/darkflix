@@ -6892,6 +6892,11 @@ ul, ol {
    SISTEMA DE CONQUISTAS & INSÍGNIAS (TROPHY & BADGES SYSTEM)
    ========================================================================== */
 
+/* Modal de conquistas sempre acima do player (#cinema-mode = 3000) e abaixo do toast (99999) */
+#achievements-modal {
+  z-index: 10000 !important;
+}
+
 .achievements-container {
   background: linear-gradient(165deg, #13151f 0%, #0a0b10 100%);
   border: 1px solid rgba(251, 191, 36, 0.25);

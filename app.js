@@ -5822,6 +5822,11 @@ const STATE = {
           season: STATE.currentWatchItem.season,
           episode: STATE.currentWatchItem.episode
         });
+
+        // Garantir que conquistas/minutos concluídos antes do próximo tick de 15s sejam salvos
+        if (elapsedSeconds >= 30) {
+          avaliarConquistasReproducao(STATE.currentWatchItem, elapsedSeconds);
+        }
       }
       STATE.currentWatchItem = null;
     }
@@ -9811,23 +9816,7 @@ const STATE = {
 
     // Mapeamento do Botão Voltar do Controle Remoto
     handleBack() {
-      // 1. Fechar player se estiver assistindo
-      if (DOM.cinemaMode && DOM.cinemaMode.classList.contains('active')) {
-        if (DOM.cinemaCloseBtn) {
-          DOM.cinemaCloseBtn.click();
-        }
-        return true;
-      }
-
-      // 2. Fechar modal de detalhes do filme
-      if (DOM.detailModal && DOM.detailModal.classList.contains('active')) {
-        if (DOM.modalCloseBtn) {
-          DOM.modalCloseBtn.click();
-        }
-        return true;
-      }
-
-      // 3. Fechar detalhe de conquista ou modal de conquistas
+      // 1. Fechar detalhe de conquista ou modal de conquistas (podem abrir por cima do player!)
       const achDetailOv = document.getElementById('achievement-detail-overlay');
       if (achDetailOv && achDetailOv.style.display === 'flex') {
         fecharDetalheConquista();
@@ -9837,6 +9826,22 @@ const STATE = {
       if (achModal && achModal.classList.contains('active')) {
         const closeBtn = document.getElementById('achievements-close-btn');
         if (closeBtn) closeBtn.click();
+        return true;
+      }
+
+      // 2. Fechar player se estiver assistindo
+      if (DOM.cinemaMode && DOM.cinemaMode.classList.contains('active')) {
+        if (DOM.cinemaCloseBtn) {
+          DOM.cinemaCloseBtn.click();
+        }
+        return true;
+      }
+
+      // 3. Fechar modal de detalhes do filme
+      if (DOM.detailModal && DOM.detailModal.classList.contains('active')) {
+        if (DOM.modalCloseBtn) {
+          DOM.modalCloseBtn.click();
+        }
         return true;
       }
 
