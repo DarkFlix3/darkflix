@@ -1211,7 +1211,8 @@ const STATE = {
       const recentStartDate = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
       const recentCatalogStart = `${new Date().getFullYear() - 2}-01-01`;
 
-      // Rankings reais em alta no Brasil (Dezembro 2026 — Séries, Filmes e Desenhos/Animações)
+      // Rankings reais em alta no Brasil (Atualizado automaticamente via GitHub Actions + TMDB BR)
+      // <AUTO_STREAMING_HITS_START>
       const CURATED_STREAMING_HITS = {
         netflix: [
           { type: 'tv', id: 336108 },    // Rauls (Estreia Dez/2026)
@@ -1287,6 +1288,7 @@ const STATE = {
           { type: 'tv', id: 90234 }      // A Dona do Pedaço
         ]
       };
+      // <AUTO_STREAMING_HITS_END>
 
       async function fetchCuratedHits(entries = []) {
         const results = await Promise.all(
