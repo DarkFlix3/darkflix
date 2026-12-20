@@ -1,1 +1,41 @@
+name: Atualizar Destaques dos Streamings (Diário)
 
+on:
+  schedule:
+    # Roda todos os dias às 09:00 UTC (06:00 Horário de Brasília) direto na nuvem do GitHub
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-trending:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Atualizar rankings em alta no app.js
+        run: node scripts/update-trending.mjs
+
+      - name: Validar sintaxe do app.js
+        run: node --check app.js
+
+      - name: Commit e Push se houver novidades
+        run: |
+          if git diff --quiet app.js; then
+            echo "Sem mudanças nos rankings hoje."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js
+          git commit -m "chore(home): atualizar destaques diarios dos streamings"
+          git push
+          
