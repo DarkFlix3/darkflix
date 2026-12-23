@@ -1224,27 +1224,24 @@ const STATE = {
         netflix: [
           { type: 'tv', id: 64840 }, // Signal
           { type: 'tv', id: 256726 }, // O Espetáculo Vai Começar
-          { type: 'tv', id: 207863 }, // As Bruxas Mayfair de Anne Rice
-          { type: 'tv', id: 37854 }, // One Piece
           { type: 'tv', id: 220542 }, // Diários de uma Apotecária
-          { type: 'movie', id: 940009 }, // Ray Gunn
-          { type: 'movie', id: 1623160 }, // Em Nome de Outro
           { type: 'tv', id: 291507 }, // O Corpo
-          { type: 'movie', id: 1515392 }, // Dia Ruim
+          { type: 'movie', id: 940009 }, // Ray Gunn
+          { type: 'tv', id: 283220 }, // Quiztopia
+          { type: 'movie', id: 1623160 }, // Em Nome de Outro
           { type: 'tv', id: 336108 }, // Rauls
           { type: 'tv', id: 335981 }, // O Cinema por Philomena Cunk
           { type: 'tv', id: 320759 }, // Além do que os Olhos Veem
-          { type: 'tv', id: 326247 }, // Fool Night
+          { type: 'tv', id: 294607 }, // Trinity
+          { type: 'movie', id: 1515392 }, // Dia Ruim
           { type: 'movie', id: 1417487 }, // Roubo pelos Mares 2
           { type: 'movie', id: 1559982 }, // Uma Pitada de Açúcar
           { type: 'tv', id: 244447 }, // Casadas e Caçadoras
+          { type: 'tv', id: 276161 }, // Aprendendo a Lição
           { type: 'movie', id: 1384528 }, // ஓ.ம்: ஆபரேஷன் மோல்
-          { type: 'tv', id: 276161 } // Aprendendo a Lição
+          { type: 'movie', id: 1402181 } // Scene
         ],
         hbomax: [
-          { type: 'tv', id: 81723 }, // A Idade Dourada
-          { type: 'tv', id: 37854 }, // One Piece
-          { type: 'tv', id: 250307 }, // The Pitt
           { type: 'tv', id: 220542 }, // Diários de uma Apotecária
           { type: 'movie', id: 969681 }, // Homem-Aranha: Um Novo Dia
           { type: 'movie', id: 1423191 }, // Resident Evil
@@ -1252,39 +1249,43 @@ const STATE = {
           { type: 'tv', id: 341164 }, // Oobah Butler: Trapaças por um Futuro Melhor
           { type: 'tv', id: 228696 }, // Karters
           { type: 'tv', id: 328128 }, // Seveso: Veneno no Ar
+          { type: 'tv', id: 343376 }, // Entre Fãs - Com Tiago Abravanel
           { type: 'tv', id: 345099 }, // 90 Day Diaries: Sleigh the Holidays
-          { type: 'tv', id: 335251 }, // Os Segelström: A Arte da Enganação
           { type: 'movie', id: 1560520 }, // Batman: A Queda do Morcego - Parte 1
           { type: 'movie', id: 1101383 }, // O Fim da Rua
           { type: 'tv', id: 312359 }, // Dragon Ball Super: Beerus
           { type: 'tv', id: 95350 }, // Lanternas
           { type: 'movie', id: 1291595 }, // Sobrenatural: Agora Entre Nós
-          { type: 'tv', id: 224372 } // O Cavaleiro dos Sete Reinos
+          { type: 'tv', id: 224372 }, // O Cavaleiro dos Sete Reinos
+          { type: 'movie', id: 1081003 }, // Supergirl
+          { type: 'movie', id: 1061474 }, // Superman
+          { type: 'movie', id: 1311031 } // Demon Slayer: Kimetsu no Yaiba Castelo Infinito
         ],
         disney: [
-          { type: 'tv', id: 107113 }, // Only Murders in the Building
-          { type: 'tv', id: 456 }, // Os Simpsons
+          { type: 'tv', id: 213375 }, // VisionQuest
           { type: 'tv', id: 345210 }, // Violência Excessiva: O Que Aconteceu com Todd Stermer?
-          { type: 'tv', id: 340053 }, // Looksmaxxing: Até a Morte
           { type: 'tv', id: 320507 }, // A Vida Secreta das Esposas Mórmons: Orange Country
           { type: 'tv', id: 288120 }, // O Jogo de Viena
+          { type: 'tv', id: 340053 }, // Looksmaxxing: Até a Morte
           { type: 'movie', id: 617126 }, // Quarteto Fantástico: Primeiros Passos
-          { type: 'tv', id: 213375 }, // VisionQuest
           { type: 'movie', id: 1084244 }, // Toy Story 5
-          { type: 'tv', id: 279246 }, // A Imperatriz Se Casou Novamente
           { type: 'movie', id: 1083381 }, // Backrooms: Um Não-Lugar
-          { type: 'tv', id: 312359 }, // Dragon Ball Super: Beerus
-          { type: 'tv', id: 262259 }, // WANDANCE
+          { type: 'tv', id: 279246 }, // A Imperatriz Se Casou Novamente
           { type: 'movie', id: 83533 }, // Avatar: Fogo e Cinzas
           { type: 'movie', id: 1084242 }, // Zootopia 2
+          { type: 'tv', id: 312359 }, // Dragon Ball Super: Beerus
+          { type: 'tv', id: 262259 }, // WANDANCE
+          { type: 'movie', id: 1384216 }, // Ponto Sem Retorno
           { type: 'tv', id: 298505 }, // Coven Academy
-          { type: 'movie', id: 1228710 }, // Star Wars: O Mandaloriano e Grogu
-          { type: 'tv', id: 295778 } // Scrubs
+          { type: 'movie', id: 1311031 }, // Demon Slayer: Kimetsu no Yaiba Castelo Infinito
+          { type: 'tv', id: 295778 }, // Scrubs
+          { type: 'movie', id: 1228710 } // Star Wars: O Mandaloriano e Grogu
         ],
         prime: [
           { type: 'tv', id: 64840 }, // Signal
-          { type: 'tv', id: 207863 }, // As Bruxas Mayfair de Anne Rice
-          { type: 'tv', id: 253372 }, // O Instituto
+          { type: 'tv', id: 250670 }, // Maxton Hall - O Mundo Entre Nós
+          { type: 'tv', id: 84773 }, // O Senhor dos Anéis: Os Anéis de Poder
+          { type: 'tv', id: 249522 }, // Beast Games
           { type: 'movie', id: 1339713 }, // Obsessão
           { type: 'tv', id: 258862 }, // Joia Sagrada
           { type: 'tv', id: 171802 }, // Blade Runner 2099
@@ -1294,12 +1295,11 @@ const STATE = {
           { type: 'movie', id: 755898 }, // A Guerra dos Mundos
           { type: 'movie', id: 687163 }, // Devoradores de Estrelas
           { type: 'movie', id: 1137888 }, // Missão Resgate de Natal
-          { type: 'tv', id: 273240 }, // Off Campus: Amores Improváveis
           { type: 'movie', id: 1275779 }, // Dia D
+          { type: 'tv', id: 273240 }, // Off Campus: Amores Improváveis
           { type: 'movie', id: 1377237 }, // Três Horas Para Viver
-          { type: 'tv', id: 303745 }, // Amor Disfarçado
           { type: 'movie', id: 936075 }, // Michael
-          { type: 'tv', id: 303044 } // Campus Drivers
+          { type: 'tv', id: 303745 } // Amor Disfarçado
         ],
         globoplay: [
           { type: 'tv', id: 124364 }, // Origem
@@ -1307,19 +1307,19 @@ const STATE = {
           { type: 'tv', id: 343829 }, // Sócrates Brasileiro
           { type: 'tv', id: 338402 }, // Sábado à Noite
           { type: 'tv', id: 343828 }, // Ganhei Um Amor de Natal
-          { type: 'tv', id: 340624 }, // Ayô
           { type: 'tv', id: 341531 }, // A Clínica
-          { type: 'tv', id: 46151 }, // Êta Mundo Melhor!
+          { type: 'tv', id: 340624 }, // Ayô
+          { type: 'movie', id: 1822888 }, // The Chosen: Os Três Reis
           { type: 'tv', id: 306956 }, // Quem Ama Cuida
           { type: 'tv', id: 301557 }, // A Nobreza do Amor
           { type: 'tv', id: 289996 }, // Três Graças
           { type: 'tv', id: 301174 }, // Coração Acelerado
-          { type: 'movie', id: 1822888 }, // The Chosen: Os Três Reis
-          { type: 'tv', id: 312650 }, // Por Você
           { type: 'movie', id: 1246049 }, // Drácula - Uma História de Amor Eterno
           { type: 'tv', id: 284558 }, // Kill Jackie: Acerto de Contas
+          { type: 'tv', id: 312650 }, // Por Você
           { type: 'tv', id: 270572 }, // O Senhor das Moscas
-          { type: 'tv', id: 296395 } // Prêmio Multishow de Humor
+          { type: 'tv', id: 296395 }, // Prêmio Multishow de Humor
+          { type: 'tv', id: 226415 } // Vermelho Sangue
         ]
       };
       // <AUTO_STREAMING_HITS_END>
