@@ -474,6 +474,8 @@ const STATE = {
       cinemaForwardBtn: $('#cinema-forward-btn'),
       cinemaFullscreenBtn: $('#cinema-fullscreen-btn'),
       cinemaNextEpBtn: $('#cinema-next-ep-btn'),
+      cinemaServerBar: $('#cinema-server-bar'),
+      cinemaServerButtons: $('#cinema-server-buttons'),
       
       // Watch Party sidebar elements
       cinemaGuestBlocker: $('#cinema-guest-blocker'),
@@ -5346,10 +5348,13 @@ const STATE = {
     iniciarInspecaoCliqueIframe();
   }
 
-  // Ouvinte de foco e movimento de mouse para restaurar máscaras se o usuário voltar para a tela de Selecionar Áudio
+  // Ouvinte de foco e movimento de mouse para restaurar máscaras se o usuário voltar para a tela de Selecionar Áudio (apenas servidores MyEmbed)
   window.addEventListener('focus', () => {
     if (DOM.cinemaMode && DOM.cinemaMode.classList.contains('active')) {
-      mostrarMascarasCinema();
+      const srv = getCinemaServerById(STATE.activeServerId);
+      if (srv && srv.usesMasks) {
+        mostrarMascarasCinema();
+      }
     }
   });
 
@@ -5358,6 +5363,144 @@ const STATE = {
       esconderMascarasCinema();
     }
   });
+
+  // ========== Seletor de Servidor Reserva (Cinema Player) ==========
+  const CINEMA_SERVERS = [
+    {
+      id: 'myembed_shop',
+      label: 'MyEmbed',
+      tag: 'PT-BR',
+      usesMasks: true,
+      types: ['movie', 'tv'],
+      buildUrl: ({ tmdbId, type, season, episode, elapsedSeconds }) => {
+        const startParam = elapsedSeconds ? `&start=${elapsedSeconds}&t=${elapsedSeconds}&time=${elapsedSeconds}` : '';
+        if (Number(tmdbId) === 128456) return `https://myembed.shop/serie/128456/1/1?autoplay=1${startParam}`;
+        if (type === 'movie') return `https://myembed.shop/filme/${tmdbId}?autoplay=1${startParam}`;
+        return `https://myembed.shop/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1${startParam}`;
+      }
+    },
+    {
+      id: 'watchplay_direct',
+      label: 'WatchPlay',
+      tag: 'DUB',
+      usesMasks: false,
+      types: ['movie'],
+      buildUrl: ({ tmdbId }) => `https://v2.watchplay.shop/movie/${tmdbId}`
+    },
+    {
+      id: 'myembed_biz',
+      label: 'Espelho .biz',
+      tag: 'PT-BR',
+      usesMasks: true,
+      types: ['movie', 'tv'],
+      buildUrl: ({ tmdbId, type, season, episode, elapsedSeconds }) => {
+        const startParam = elapsedSeconds ? `&start=${elapsedSeconds}&t=${elapsedSeconds}&time=${elapsedSeconds}` : '';
+        if (Number(tmdbId) === 128456) return `https://myembed.biz/serie/128456/1/1?autoplay=1${startParam}`;
+        if (type === 'movie') return `https://myembed.biz/filme/${tmdbId}?autoplay=1${startParam}`;
+        return `https://myembed.biz/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1${startParam}`;
+      }
+    },
+    {
+      id: 'twoembed',
+      label: '2Embed',
+      tag: 'Global',
+      usesMasks: false,
+      types: ['movie', 'tv'],
+      buildUrl: ({ tmdbId, type, season, episode }) => {
+        if (type === 'movie') return `https://www.2embed.cc/embed/${tmdbId}`;
+        return `https://www.2embed.cc/embedtv/${tmdbId}&s=${season || 1}&e=${episode || 1}`;
+      }
+    }
+  ];
+
+  function getAvailableCinemaServers(type) {
+    return CINEMA_SERVERS.filter(s => s.types.includes(type === 'movie' ? 'movie' : 'tv'));
+  }
+
+  function getCinemaServerById(id) {
+    return CINEMA_SERVERS.find(s => s.id === id) || CINEMA_SERVERS[0];
+  }
+
+  function updateCinemaWvcLink(tmdbId, type, season, episode, elapsedSeconds, title, serverId) {
+    const cinemaWvcBtn = document.getElementById('cinema-wvc-btn');
+    if (!cinemaWvcBtn) return;
+    const srv = getCinemaServerById(serverId);
+    const wvcUrl = srv.buildUrl({ tmdbId, type, season, episode, elapsedSeconds: elapsedSeconds || 0 });
+    cinemaWvcBtn.href = `wvc-x-callback://open?url=${encodeURIComponent(wvcUrl)}&title=${encodeURIComponent(title || '')}`;
+  }
+
+  function applyCinemaServer(serverId, opts) {
+    const srv = getCinemaServerById(serverId);
+    STATE.activeServerId = srv.id;
+
+    const embedUrl = srv.buildUrl({
+      tmdbId: opts.tmdbId,
+      type: opts.type,
+      season: opts.season,
+      episode: opts.episode,
+      elapsedSeconds: opts.elapsedSeconds || 0
+    });
+
+    if (DOM.cinemaIframe) {
+      DOM.cinemaIframe.src = embedUrl;
+    }
+    if (DOM.cinemaExternalBtn) {
+      DOM.cinemaExternalBtn.href = embedUrl;
+    }
+    updateCinemaWvcLink(opts.tmdbId, opts.type, opts.season, opts.episode, opts.elapsedSeconds || 0, opts.title, srv.id);
+
+    if (srv.usesMasks) {
+      mostrarMascarasCinema();
+      iniciarInspecaoCliqueIframe();
+    } else {
+      esconderMascarasCinema();
+    }
+
+    if (DOM.cinemaServerButtons) {
+      DOM.cinemaServerButtons.querySelectorAll('.cinema-server-btn').forEach(btn => {
+        const isActive = btn.dataset.serverId === srv.id;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    if (!opts.silent) {
+      showToast(`Trocado para servidor ${srv.label} (${srv.tag})`, 'info');
+    }
+    return embedUrl;
+  }
+
+  function renderCinemaServerSelector(type, activeServerId) {
+    if (!DOM.cinemaServerBar || !DOM.cinemaServerButtons) return;
+    const servers = getAvailableCinemaServers(type);
+    DOM.cinemaServerButtons.innerHTML = '';
+
+    servers.forEach((srv, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cinema-server-btn' + (srv.id === activeServerId ? ' active' : '');
+      btn.dataset.serverId = srv.id;
+      btn.setAttribute('aria-pressed', srv.id === activeServerId ? 'true' : 'false');
+      btn.innerHTML = `<span>${idx + 1}. ${srv.label}</span><span class="cinema-server-tag">${srv.tag}</span>`;
+      btn.addEventListener('click', () => {
+        const item = STATE.currentWatchItem;
+        if (!item || item.type === 'canal') return;
+        const elapsedNow = (item.initialElapsedTime || 0) + Math.round((Date.now() - (STATE.watchStart || Date.now())) / 1000);
+        applyCinemaServer(srv.id, {
+          tmdbId: item.id,
+          type: item.type,
+          season: item.season,
+          episode: item.episode,
+          elapsedSeconds: Math.max(0, elapsedNow),
+          title: item.title,
+          silent: false
+        });
+      });
+      DOM.cinemaServerButtons.appendChild(btn);
+    });
+
+    DOM.cinemaServerBar.style.display = 'flex';
+  }
 
   // Universal postMessage listener for iframe video players (PlayerJS, JWPlayer, HTML5, WarezCDN, MyEmbed, etc.)
   window.addEventListener('message', (e) => {
@@ -5683,69 +5826,52 @@ const STATE = {
       const clapprCont = document.getElementById('cinema-clappr-player');
       if (clapprCont) { clapprCont.innerHTML = ''; clapprCont.style.display = 'none'; }
 
-      let embedUrl = '';
-      if (STATE.roomActive) {
-        // Watch Party: usar player direto (myembed.shop — espelho ativo)
-        const startParam = initialElapsedTime ? `&start=${initialElapsedTime}&t=${initialElapsedTime}` : '';
-        if (Number(tmdbId) === 128456) {
-          embedUrl = `https://myembed.shop/serie/128456/1/1?autoplay=1${startParam}`;
-        } else if (type === 'movie') {
-          embedUrl = `https://myembed.shop/filme/${tmdbId}?autoplay=1${startParam}`;
-        } else {
-          embedUrl = `https://myembed.shop/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1${startParam}`;
-        }
-      } else {
-        // Individual: usar myembed.shop com opções de player (myembed.biz está bloqueado em DNS de operadoras)
-        const startParam = initialElapsedTime ? `&start=${initialElapsedTime}&t=${initialElapsedTime}&time=${initialElapsedTime}` : '';
-        if (Number(tmdbId) === 128456) {
-          embedUrl = `https://myembed.shop/serie/128456/1/1?autoplay=1${startParam}`;
-        } else if (type === 'movie') {
-          embedUrl = `https://myembed.shop/filme/${tmdbId}?autoplay=1${startParam}`;
-        } else {
-          embedUrl = `https://myembed.shop/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1${startParam}`;
-        }
-      }
+      // Garantir servidor válido para o tipo de mídia atual (WatchPlay direto funciona apenas para filmes)
+      const availableServers = getAvailableCinemaServers(type);
+      const preferredId = STATE.activeServerId || 'myembed_shop';
+      const initialServer = availableServers.find(s => s.id === preferredId) || availableServers[0];
+      STATE.activeServerId = initialServer.id;
 
-      DOM.cinemaIframe.src = embedUrl;
+      renderCinemaServerSelector(type, initialServer.id);
+      const embedUrl = applyCinemaServer(initialServer.id, {
+        tmdbId,
+        type,
+        season,
+        episode,
+        elapsedSeconds: initialElapsedTime,
+        title,
+        silent: true
+      });
+
       DOM.cinemaIframe.style.display = 'block';
       DOM.cinemaIframe.style.transform = '';
       DOM.cinemaIframe.style.transformOrigin = '';
       DOM.cinemaBlockerTop.style.display = 'none';
 
-      // Mostrar máscaras no topo para cobrir marca d'água enquanto a tela de "Selecione um Áudio" estiver visível
-      mostrarMascarasCinema();
-      iniciarInspecaoCliqueIframe();
-
-      // Ao mover o cursor para o topo do player ou ao interagir com a área superior, restaura as máscaras caso o usuário tenha voltado para Selecionar Áudio
+      // Ao mover o cursor para o topo do player em servidores MyEmbed, restaura as máscaras se não estiver em foco
       const playerContainer = document.querySelector('.cinema-player');
       if (playerContainer) {
         playerContainer.onmousemove = (e) => {
+          const srv = getCinemaServerById(STATE.activeServerId);
+          if (!srv || !srv.usesMasks) return;
           const rect = playerContainer.getBoundingClientRect();
           const relativeY = e.clientY - rect.top;
-          // Se o cursor estiver na faixa superior (primeiros 70px do topo do player) e não estiver com o iframe em foco
           if (relativeY >= 0 && relativeY <= 70 && document.activeElement !== DOM.cinemaIframe) {
             mostrarMascarasCinema();
           }
         };
       }
 
-      if (DOM.cinemaExternalBtn) {
+      if (DOM.cinemaExternalBtn && embedUrl) {
         DOM.cinemaExternalBtn.href = embedUrl;
       }
     }
 
-    // Web Video Cast link (WarezCDN saiu do ar; usando myembed.shop)
+    // Web Video Cast link (WarezCDN saiu do ar; usa servidor ativo)
     if (type !== 'canal') {
-      let wvcUrl = '';
-      if (type === 'movie') {
-        wvcUrl = `https://myembed.shop/filme/${tmdbId}?autoplay=1&start=${initialElapsedTime}`;
-      } else {
-        wvcUrl = `https://myembed.shop/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1&start=${initialElapsedTime}`;
-      }
-      const cinemaWvcBtn = document.getElementById('cinema-wvc-btn');
-      if (cinemaWvcBtn) {
-        cinemaWvcBtn.href = `wvc-x-callback://open?url=${encodeURIComponent(wvcUrl)}&title=${encodeURIComponent(title)}`;
-      }
+      updateCinemaWvcLink(tmdbId, type, season, episode, initialElapsedTime, title, STATE.activeServerId || 'myembed_shop');
+    } else if (DOM.cinemaServerBar) {
+      DOM.cinemaServerBar.style.display = 'none';
     }
 
     DOM.cinemaMode.classList.add('active');
@@ -5767,7 +5893,12 @@ const STATE = {
       }, 500);
     }
 
-    showToast('Iniciando player via MyEmbed...', 'success');
+    const activeSrv = getCinemaServerById(STATE.activeServerId || 'myembed_shop');
+    if (type !== 'canal' && activeSrv) {
+      showToast(`Iniciando via ${activeSrv.label}...`, 'success');
+    } else if (type !== 'canal') {
+      showToast('Iniciando player via MyEmbed...', 'success');
+    }
     
     // Auto-initiate landscape control hiding
     showCinemaControls();
@@ -5841,6 +5972,7 @@ const STATE = {
     DOM.cinemaIframe.src = '';
     DOM.cinemaIframe.style.display = 'none';
     DOM.cinemaBlockerTop.style.display = 'none';
+    if (DOM.cinemaServerBar) DOM.cinemaServerBar.style.display = 'none';
     esconderMascarasCinema();
     document.body.style.overflow = '';
 

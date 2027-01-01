@@ -5244,6 +5244,7 @@ ul, ol {
   .cinema-close,
   .cinema-title,
   .cinema-actions,
+  .cinema-server-bar,
   .cinema-player-blocker-top,
   #cinema-iframe-tip,
   .cinema-top-sensor {
@@ -9320,6 +9321,95 @@ body.tv-mode .nav-link:focus {
     height: 56vh;
     min-height: 360px;
     max-height: 460px;
+  }
+}
+
+/* ==========================================================================
+   Seletor de Servidor Reserva (Cinema Player)
+   ========================================================================== */
+.cinema-server-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  max-width: min(760px, calc(100vw - 24px));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cinema-server-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary, #a1a1aa);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.cinema-server-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cinema-server-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e4e4e7;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: 'Montserrat', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.cinema-server-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.cinema-server-btn.active {
+  background: rgba(229, 9, 20, 0.22);
+  border-color: #e50914;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(229, 9, 20, 0.35);
+}
+
+.cinema-server-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  opacity: 0.78;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.cinema-server-btn.active .cinema-server-tag {
+  background: rgba(229, 9, 20, 0.55);
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .cinema-server-bar {
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  .cinema-server-btn {
+    font-size: 0.72rem;
+    padding: 6px 10px;
   }
 }
 
