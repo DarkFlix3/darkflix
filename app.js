@@ -5685,24 +5685,24 @@ const STATE = {
 
       let embedUrl = '';
       if (STATE.roomActive) {
-        // Watch Party: usar player direto (WarezCDN) sem tela de seleção
-        const startParam = initialElapsedTime ? `?start=${initialElapsedTime}` : '';
+        // Watch Party: usar player direto (myembed.shop — espelho ativo)
+        const startParam = initialElapsedTime ? `&start=${initialElapsedTime}&t=${initialElapsedTime}` : '';
         if (Number(tmdbId) === 128456) {
-          embedUrl = `https://embed.warezcdn.link/serie/128456/1/1${startParam}`;
+          embedUrl = `https://myembed.shop/serie/128456/1/1?autoplay=1${startParam}`;
         } else if (type === 'movie') {
-          embedUrl = `https://embed.warezcdn.link/filme/${tmdbId}${startParam}`;
+          embedUrl = `https://myembed.shop/filme/${tmdbId}?autoplay=1${startParam}`;
         } else {
-          embedUrl = `https://embed.warezcdn.link/serie/${tmdbId}/${season || 1}/${episode || 1}${startParam}`;
+          embedUrl = `https://myembed.shop/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1${startParam}`;
         }
       } else {
-        // Individual: usar myembed.biz com opções de player
+        // Individual: usar myembed.shop com opções de player (myembed.biz está bloqueado em DNS de operadoras)
         const startParam = initialElapsedTime ? `&start=${initialElapsedTime}&t=${initialElapsedTime}&time=${initialElapsedTime}` : '';
         if (Number(tmdbId) === 128456) {
-          embedUrl = `https://myembed.biz/serie/128456/1/1?autoplay=1${startParam}`;
+          embedUrl = `https://myembed.shop/serie/128456/1/1?autoplay=1${startParam}`;
         } else if (type === 'movie') {
-          embedUrl = `https://myembed.biz/filme/${tmdbId}?autoplay=1${startParam}`;
+          embedUrl = `https://myembed.shop/filme/${tmdbId}?autoplay=1${startParam}`;
         } else {
-          embedUrl = `https://myembed.biz/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1${startParam}`;
+          embedUrl = `https://myembed.shop/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1${startParam}`;
         }
       }
 
@@ -5734,13 +5734,13 @@ const STATE = {
       }
     }
 
-    // Web Video Cast link (sempre usa WarezCDN para transmissão limpa)
+    // Web Video Cast link (WarezCDN saiu do ar; usando myembed.shop)
     if (type !== 'canal') {
       let wvcUrl = '';
       if (type === 'movie') {
-        wvcUrl = `https://embed.warezcdn.link/filme/${tmdbId}?start=${initialElapsedTime}`;
+        wvcUrl = `https://myembed.shop/filme/${tmdbId}?autoplay=1&start=${initialElapsedTime}`;
       } else {
-        wvcUrl = `https://embed.warezcdn.link/serie/${tmdbId}/${season}/${episode}?start=${initialElapsedTime}`;
+        wvcUrl = `https://myembed.shop/serie/${tmdbId}/${season || 1}/${episode || 1}?autoplay=1&start=${initialElapsedTime}`;
       }
       const cinemaWvcBtn = document.getElementById('cinema-wvc-btn');
       if (cinemaWvcBtn) {
@@ -5767,7 +5767,7 @@ const STATE = {
       }, 500);
     }
 
-    showToast('Iniciando player via MyEmbed.biz...', 'success');
+    showToast('Iniciando player via MyEmbed...', 'success');
     
     // Auto-initiate landscape control hiding
     showCinemaControls();

@@ -286,7 +286,7 @@ const DEFAULT_MOVIES = [
     description: "O documentário revela os bastidores, segredos e desdobramentos do crime que chocaria o Brasil, trazendo uma perspectiva profunda sobre o caso de Elize Matsunaga.",
     poster: "https://image.tmdb.org/t/p/w500/vLg51aN7ZndG4i7mR7i1t5e2n0i.jpg",
     backdrop: "https://image.tmdb.org/t/p/original/j9X2o7mR7i1t5e2n0ivLg51aN7Z.jpg",
-    video: "https://myembed.biz/filme/128456"
+    video: "https://myembed.shop/filme/128456"
   },
   {
     id: 5920,
@@ -301,7 +301,7 @@ const DEFAULT_MOVIES = [
     description: "Patrick Jane é um consultor independente da Bureau de Investigação da Califórnia (CBI) que tem um histórico notável de solução de crimes graves usando suas habilidades apuradas de observação e dedução.",
     poster: "https://image.tmdb.org/t/p/w500/ac9nL3r7sB1vW3k0v5X.jpg",
     backdrop: "https://image.tmdb.org/t/p/original/w5Xv3k0v5Xac9nL3r7sB1.jpg",
-    video: "https://myembed.biz/serie/5920/1/1"
+    video: "https://myembed.shop/serie/5920/1/1"
   }
 ];
 
