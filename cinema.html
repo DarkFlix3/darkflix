@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DarkFlix — Sessão de Cinema</title>
+  <link rel="icon" type="image/jpeg" href="assets/favicon1.jpg">
+  <style>
+    :root {
+      --bg: #050508;
+      --red: #e50914;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --glass: rgba(12, 12, 18, 0.84);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #cinema-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+    #cinema-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+    #cinema-hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #cinema-hud.hidden-hud {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+    body.hud-off #cinema-hud {
+      display: none !important;
+    }
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .hud-brand {
+      color: var(--red);
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .hud-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+    .hud-servers {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .srv-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e4e4e7;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .srv-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .srv-btn.active {
+      background: rgba(229, 9, 20, 0.25);
+      border-color: var(--red);
+      color: #fff;
+    }
+    #cinema-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at center, #14080c 0%, #050508 75%);
+      text-align: center;
+      padding: 24px;
+    }
+    #cinema-loader.done { display: none; }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--red);
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-msg {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 420px;
+      line-height: 1.45;
+    }
+    .loader-msg strong { color: #fff; }
+    @media (max-width: 640px) {
+      #cinema-hud { border-radius: 14px; flex-wrap: wrap; padding: 8px 10px; }
+      .hud-title { max-width: 62vw; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cinema-hud" class="hidden-hud">
+    <div class="hud-left">
+      <span class="hud-brand">DARKFLIX</span>
+      <span class="hud-title" id="hud-title">Sessão de Cinema</span>
+    </div>
+    <div class="hud-servers" id="hud-servers"></div>
+  </div>
+
+  <div id="cinema-loader">
+    <div class="spinner" id="loader-spinner"></div>
+    <div class="loader-msg" id="loader-msg">Preparando sessão de cinema...</div>
+  </div>
+
+  <div id="cinema-stage">
+    <iframe
+      id="cinema-frame"
+      src=""
+      allow="autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+      referrerpolicy="no-referrer-when-downgrade"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <script>
+    (function () {
+      const TMDB_API_KEY = '1084015975402c8b0a0b81e807d2f7c8';
+      const SERVERS = [
+        {
+          id: 'myembed',
+          label: 'MyEmbed (PT-BR)',
+          types: ['movie', 'tv'],
+          build: ({ id, type, s, e, t }) => {
+            const start = t > 0 ? `&start=${t}&t=${t}` : '';
+            if (Number(id) === 128456) return `https://myembed.shop/serie/128456/1/1?autoplay=1${start}`;
+            return type === 'tv'
+              ? `https://myembed.shop/serie/${id}/${s}/${e}?autoplay=1${start}`
+              : `https://myembed.shop/filme/${id}?autoplay=1${start}`;
+          }
+        },
+        {
+          id: 'watchplay',
+          label: 'WatchPlay (DUB)',
+          types: ['movie'],
+          build: ({ id }) => `https://v2.watchplay.shop/movie/${id}`
+        },
+        {
+          id: '2embed',
+          label: '2Embed (Global)',
+          types: ['movie', 'tv'],
+          build: ({ id, type, s, e }) => type === 'tv'
+            ? `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`
+            : `https://www.2embed.cc/embed/${id}`
+        },
+        {
+          id: 'myembed_biz',
+          label: 'Espelho .biz',
+          types: ['movie', 'tv'],
+          build: ({ id, type, s, e, t }) => {
+            const start = t > 0 ? `&start=${t}&t=${t}` : '';
+            return type === 'tv'
+              ? `https://myembed.biz/serie/${id}/${s}/${e}?autoplay=1${start}`
+              : `https://myembed.biz/filme/${id}?autoplay=1${start}`;
+          }
+        }
+      ];
+
+      const frame = document.getElementById('cinema-frame');
+      const loader = document.getElementById('cinema-loader');
+      const spinner = document.getElementById('loader-spinner');
+      const loaderMsg = document.getElementById('loader-msg');
+      const hud = document.getElementById('cinema-hud');
+      const hudTitle = document.getElementById('hud-title');
+      const hudServers = document.getElementById('hud-servers');
+
+      let currentSession = null;
+      let hudTimer = null;
+
+      function notifyParent(event, extra) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(Object.assign({ source: 'darkflix-cinema', event }, extra || {}), '*');
+          }
+        } catch (e) {}
+      }
+
+      function showHudTemporarily() {
+        if (document.body.classList.contains('hud-off')) return;
+        hud.classList.remove('hidden-hud');
+        clearTimeout(hudTimer);
+        hudTimer = setTimeout(() => hud.classList.add('hidden-hud'), 4500);
+      }
+
+      function normalizeType(raw) {
+        const v = String(raw || 'movie').toLowerCase();
+        return (v === 'tv' || v === 'serie' || v === 'series') ? 'tv' : 'movie';
+      }
+
+      function renderServerButtons(type, activeId) {
+        hudServers.innerHTML = '';
+        SERVERS.filter(s => s.types.includes(type)).forEach(srv => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'srv-btn' + (srv.id === activeId ? ' active' : '');
+          btn.textContent = srv.label;
+          btn.onclick = () => switchServer(srv.id);
+          hudServers.appendChild(btn);
+        });
+      }
+
+      function switchServer(serverId) {
+        if (!currentSession) return;
+        const allowed = SERVERS.filter(s => s.types.includes(currentSession.type));
+        const srv = allowed.find(s => s.id === serverId) || allowed[0];
+        currentSession.server = srv.id;
+        const embedUrl = srv.build(currentSession);
+        frame.src = embedUrl;
+        renderServerButtons(currentSession.type, srv.id);
+        showHudTemporarily();
+        notifyParent('server_changed', { server: srv.id, embedUrl, movie: currentSession.movie });
+      }
+
+      async function resolveByQuery(query, preferredType) {
+        const endpoint = preferredType === 'tv' ? 'search/tv' : (preferredType === 'movie' ? 'search/movie' : 'search/multi');
+        const url = `https://api.themoviedb.org/3/${endpoint}?api_key=${TMDB_API_KEY}&language=pt-BR&query=${encodeURIComponent(query)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Falha ao consultar TMDB');
+        const data = await res.json();
+        const items = (data.results || []).filter(r => r.media_type !== 'person');
+        if (!items.length) return null;
+        const top = items[0];
+        return {
+          id: top.id,
+          type: normalizeType(top.media_type || preferredType || 'movie'),
+          title: top.title || top.name || query,
+          year: (top.release_date || top.first_air_date || '').slice(0, 4)
+        };
+      }
+
+      async function fetchDetails(id, type) {
+        try {
+          const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}&language=pt-BR`);
+          if (!res.ok) return null;
+          const d = await res.json();
+          return {
+            id: d.id,
+            type,
+            title: d.title || d.name || `TMDB #${id}`,
+            year: (d.release_date || d.first_air_date || '').slice(0, 4)
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      async function startSession(opts) {
+        loader.classList.remove('done');
+        spinner.style.display = 'block';
+
+        const hudParam = opts.hud;
+        if (hudParam === '0' || hudParam === 'false') {
+          document.body.classList.add('hud-off');
+        } else {
+          document.body.classList.remove('hud-off');
+        }
+
+        let id = opts.id;
+        let type = opts.type ? normalizeType(opts.type) : '';
+        const s = Math.max(1, parseInt(opts.s || '1', 10) || 1);
+        const e = Math.max(1, parseInt(opts.e || '1', 10) || 1);
+        const t = Math.max(0, parseInt(opts.t || '0', 10) || 0);
+        const requestedServer = (opts.server || 'myembed').toLowerCase();
+
+        let movieInfo = null;
+        if (!id && opts.q) {
+          loaderMsg.innerHTML = `Buscando <strong>${opts.q.replace(/</g, '&lt;')}</strong> na DarkFlix...`;
+          movieInfo = await resolveByQuery(opts.q, type);
+          if (!movieInfo) {
+            spinner.style.display = 'none';
+            loaderMsg.innerHTML = `Não encontramos "<strong>${opts.q.replace(/</g, '&lt;')}</strong>". Tente passar <code>?id=TMDB_ID</code> ou outro título.`;
+            notifyParent('error', { reason: 'not_found', query: opts.q });
+            return;
+          }
+          id = movieInfo.id;
+          type = movieInfo.type;
+        } else if (id) {
+          type = type || 'movie';
+          movieInfo = await fetchDetails(id, type) || { id: Number(id) || id, type, title: `Título #${id}`, year: '' };
+        } else {
+          spinner.style.display = 'none';
+          loaderMsg.innerHTML = 'Passe <code>?id=1003596</code> ou <code>?filme=Vingadores+Doomsday</code> na URL para iniciar a sessão.';
+          notifyParent('error', { reason: 'missing_params' });
+          return;
+        }
+
+        const label = movieInfo.year ? `${movieInfo.title} (${movieInfo.year})` : movieInfo.title;
+        document.title = `${label} — DarkFlix Cinema`;
+        hudTitle.textContent = type === 'tv' ? `${label} • T${s} E${e}` : label;
+
+        currentSession = { id, type, s, e, t, server: requestedServer, movie: movieInfo };
+        const allowed = SERVERS.filter(srv => srv.types.includes(type));
+        const chosen = allowed.find(srv => srv.id === requestedServer) || allowed[0];
+        currentSession.server = chosen.id;
+
+        const embedUrl = chosen.build(currentSession);
+        renderServerButtons(type, chosen.id);
+        frame.src = embedUrl;
+        loader.classList.add('done');
+        showHudTemporarily();
+
+        notifyParent('loaded', { movie: movieInfo, server: chosen.id, embedUrl });
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const initialOpts = {
+        id: params.get('id') || params.get('tmdb'),
+        q: params.get('filme') || params.get('q') || params.get('busca') || params.get('titulo'),
+        type: params.get('type') || params.get('tipo'),
+        s: params.get('s') || params.get('season') || params.get('temporada'),
+        e: params.get('e') || params.get('episode') || params.get('episodio'),
+        server: params.get('servidor') || params.get('server'),
+        t: params.get('t') || params.get('start'),
+        hud: params.get('hud')
+      };
+
+      document.addEventListener('mousemove', showHudTemporarily, { passive: true });
+      document.addEventListener('touchstart', showHudTemporarily, { passive: true });
+
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.action === 'play') {
+          startSession({
+            id: msg.id || msg.tmdb,
+            q: msg.q || msg.filme || msg.busca,
+            type: msg.type || msg.tipo,
+            s: msg.s || msg.season,
+            e: msg.e || msg.episode,
+            server: msg.server || msg.servidor,
+            t: msg.t || msg.start,
+            hud: msg.hud
+          });
+        } else if (msg.action === 'server' && msg.server) {
+          switchServer(msg.server);
+        }
+      });
+
+      window.DarkFlixCinema = { startSession, switchServer };
+      notifyParent('ready');
+      startSession(initialOpts);
+    })();
+  </script>
+</body>
+</html>

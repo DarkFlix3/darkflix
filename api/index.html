@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DarkFlix Game Cinema API</title>
+  <style>
+    :root { --bg:#09090d; --card:#12121a; --red:#e50914; --text:#f4f4f5; --muted:#a1a1aa; --border:rgba(255,255,255,.1); }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:24px; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    .wrap { max-width:960px; margin:0 auto; }
+    h1 { margin:0 0 6px; font-size:1.75rem; }
+    h1 span { color:var(--red); }
+    p.sub { margin:0 0 22px; color:var(--muted); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    input { flex:1; min-width:220px; padding:11px 14px; border-radius:10px; border:1px solid var(--border); background:#0b0b10; color:#fff; font-size:.95rem; }
+    button, a.btn { padding:11px 16px; border-radius:10px; border:0; background:var(--red); color:#fff; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:.9rem; }
+    button.sec, a.btn.sec { background:rgba(255,255,255,.08); border:1px solid var(--border); }
+    pre { background:#07070b; border:1px solid var(--border); border-radius:10px; padding:12px; overflow:auto; font-size:.82rem; color:#d4d4d8; margin:10px 0 0; }
+    .result { display:grid; grid-template-columns:90px 1fr; gap:14px; margin-top:16px; align-items:center; }
+    .result img { width:90px; border-radius:8px; background:#000; }
+    code { color:#fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1><span>DARKFLIX</span> Game Cinema API</h1>
+    <p class="sub">Busque qualquer filme/série e abra direto na Sessão de Cinema do seu jogo (sem tela de login ou menu).</p>
+
+    <div class="card">
+      <strong>Testar ao vivo</strong>
+      <div class="row" style="margin-top:10px;">
+        <input id="q" value="Vingadores Doomsday" placeholder="Digite o nome do filme ou série...">
+        <button id="btn-search">Buscar na API</button>
+      </div>
+      <div id="out"></div>
+    </div>
+
+    <div class="card">
+      <strong>Endpoints Principais</strong>
+      <pre>1) Sessão direta por nome (o jogo só passa o nome do filme):
+https://darkflix3.github.io/darkflix/cinema.html?filme=Vingadores+Doomsday
+
+2) Sessão direta por ID do TMDB (sem barra HUD, tela limpa pro cinema do jogo):
+https://darkflix3.github.io/darkflix/cinema.html?id=1003596&type=movie&hud=0
+
+3) Catálogo JSON pronto (CORS liberado):
+https://darkflix3.github.io/darkflix/api/catalogo.json
+
+4) SDK JavaScript para jogos Web / FiveM / Electron:
+https://darkflix3.github.io/darkflix/api/darkflix-api.js</pre>
+    </div>
+  </div>
+
+  <script src="darkflix-api.js"></script>
+  <script>
+    const qInput = document.getElementById('q');
+    const out = document.getElementById('out');
+
+    async function runSearch() {
+      const q = qInput.value.trim();
+      if (!q) return;
+      out.innerHTML = '<p style="color:#a1a1aa">Buscando...</p>';
+      try {
+        const list = await DarkFlixAPI.buscar(q, { limit: 1 });
+        if (!list.length) {
+          out.innerHTML = '<p style="color:#f87171">Nenhum título encontrado.</p>';
+          return;
+        }
+        const m = list[0];
+        out.innerHTML = `
+          <div class="result">
+            <img src="${m.poster || ''}" alt="">
+            <div>
+              <strong>${m.title}</strong> (${m.year || 'N/A'}) • ID: <code>${m.id}</code>
+              <div class="row" style="margin-top:10px;">
+                <a class="btn" href="${m.cinema_url}" target="_blank">▶ Abrir Sessão Cinema</a>
+                <a class="btn sec" href="${m.cinema_url_clean}" target="_blank">🎬 Tela Limpa (hud=0)</a>
+              </div>
+            </div>
+          </div>
+          <pre>${JSON.stringify(m, null, 2)}</pre>
+        `;
+      } catch (e) {
+        out.innerHTML = `<p style="color:#f87171">Erro: ${e.message}</p>`;
+      }
+    }
+
+    document.getElementById('btn-search').onclick = runSearch;
+    qInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+    runSearch();
+  </script>
+</body>
+</html>
