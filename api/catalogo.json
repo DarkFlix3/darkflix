@@ -1,7 +1,8 @@
 {
   "name": "DarkFlix Game Cinema API",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "base_cinema_url": "https://darkflix3.github.io/darkflix/cinema.html",
+  "total": 55,
   "endpoints": {
     "sessao_direta_por_id": "https://darkflix3.github.io/darkflix/cinema.html?id={tmdb_id}&type={movie|tv}",
     "sessao_direta_por_nome": "https://darkflix3.github.io/darkflix/cinema.html?filme={nome_do_filme}",
@@ -159,6 +160,766 @@
       "servers": {
         "myembed": "https://myembed.shop/serie/66732/1/1?autoplay=1",
         "twoembed": "https://www.2embed.cc/embedtv/66732&s=1&e=1"
+      }
+    },
+    {
+      "id": 224377,
+      "type": "tv",
+      "title": "Harry Potter",
+      "original_title": "Harry Potter",
+      "year": "2026",
+      "rating": 7.8,
+      "poster": "https://image.tmdb.org/t/p/w500/vJLjWhhhGNXtHZktXGB1QkzVTTE.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/wqN3ZqCQfVYuLFowJ0vBFijcpQH.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=224377&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=224377&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/224377/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/224377&s=1&e=1"
+      }
+    },
+    {
+      "id": 1170608,
+      "type": "movie",
+      "title": "Duna: Parte Três",
+      "original_title": "Dune: Part Three",
+      "year": "2026",
+      "rating": 7.4,
+      "poster": "https://image.tmdb.org/t/p/w500/46qTJvJLtJSZ1rk3QTSOrsGrGz7.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/i5E9H7Ik0u61ylDDTbmUpTL3Yw.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1170608&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1170608&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1170608?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1170608",
+        "twoembed": "https://www.2embed.cc/embed/1170608"
+      }
+    },
+    {
+      "id": 1300968,
+      "type": "movie",
+      "title": "Jogos Vorazes: Amanhecer na Colheita",
+      "original_title": "The Hunger Games: Sunrise on the Reaping",
+      "year": "2026",
+      "rating": 7.6,
+      "poster": "https://image.tmdb.org/t/p/w500/azTuocvPieJKRjtK2Igr6KVlHSf.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/aqFZcr2dxSZ2UwWSo1WC6C0rwDf.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1300968&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1300968&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1300968?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1300968",
+        "twoembed": "https://www.2embed.cc/embed/1300968"
+      }
+    },
+    {
+      "id": 1248832,
+      "type": "movie",
+      "title": "Digger",
+      "original_title": "Digger",
+      "year": "2026",
+      "rating": 7.3,
+      "poster": "https://image.tmdb.org/t/p/w500/2qelG58fO3tOSPrDVzOW8hfxY3V.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/pZAcSPLxpYN42kCHUD8rpyyotRC.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1248832&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1248832&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1248832?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1248832",
+        "twoembed": "https://www.2embed.cc/embed/1248832"
+      }
+    },
+    {
+      "id": 969681,
+      "type": "movie",
+      "title": "Homem-Aranha: Um Novo Dia",
+      "original_title": "Spider-Man: Brand New Day",
+      "year": "2026",
+      "rating": 8.4,
+      "poster": "https://image.tmdb.org/t/p/w500/x0nvYzQpyJc5pdT9lMnkMuYAg0O.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/r08LxMJCbf1SiJIWeyH9aJmdqwC.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=969681&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=969681&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/969681?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/969681",
+        "twoembed": "https://www.2embed.cc/embed/969681"
+      }
+    },
+    {
+      "id": 1567605,
+      "type": "movie",
+      "title": "Ebenezer e os Fantasmas do Natal",
+      "original_title": "Ebenezer",
+      "year": "2026",
+      "rating": 7.5,
+      "poster": "https://image.tmdb.org/t/p/w500/7MBeM27NNcCYUszjTNYJUycPDhV.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/274ahmbkJSzdmcWrWSTu9DFv5rp.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1567605&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1567605&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1567605?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1567605",
+        "twoembed": "https://www.2embed.cc/embed/1567605"
+      }
+    },
+    {
+      "id": 1368337,
+      "type": "movie",
+      "title": "A Odisseia",
+      "original_title": "The Odyssey",
+      "year": "2026",
+      "rating": 8.0,
+      "poster": "https://image.tmdb.org/t/p/w500/rKg1iPC0xrmyd9cZYvcil8d9I6W.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/iDiTY1wA35YWzTmXLTtqaxtN6tc.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1368337&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1368337&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1368337?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1368337",
+        "twoembed": "https://www.2embed.cc/embed/1368337"
+      }
+    },
+    {
+      "id": 1421903,
+      "type": "movie",
+      "title": "Lobis-Homem",
+      "original_title": "Werwulf",
+      "year": "2026",
+      "rating": 7.5,
+      "poster": "https://image.tmdb.org/t/p/w500/qAvCgWOCzBGnhHIEkaWBSxhEEEk.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/1FJ1T657TcQFqavlf4blZayajOr.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1421903&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1421903&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1421903?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1421903",
+        "twoembed": "https://www.2embed.cc/embed/1421903"
+      }
+    },
+    {
+      "id": 259909,
+      "type": "tv",
+      "title": "Dexter: Ressurreição",
+      "original_title": "Dexter: Resurrection",
+      "year": "2025",
+      "rating": 8.6,
+      "poster": "https://image.tmdb.org/t/p/w500/wnQ99OpwyVUxRZbfeqhNE1aab6h.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/vcpj6rRDS93ImHCLPY8bwBuFGjR.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=259909&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=259909&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/259909/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/259909&s=1&e=1"
+      }
+    },
+    {
+      "id": 1562642,
+      "type": "movie",
+      "title": "O Anjo da Liberdade",
+      "original_title": "Ghost Soldier",
+      "year": "2026",
+      "rating": 7.4,
+      "poster": "https://image.tmdb.org/t/p/w500/wQHq1gOipeDJ6GJTB3dQWVJMICN.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/3yBbNsYEvhpC5IFTOie4muljvsI.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1562642&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1562642&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1562642?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1562642",
+        "twoembed": "https://www.2embed.cc/embed/1562642"
+      }
+    },
+    {
+      "id": 1457866,
+      "type": "movie",
+      "title": "As Novas Desventuras de Cliff Booth",
+      "original_title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+      "year": "2026",
+      "rating": 7.2,
+      "poster": "https://image.tmdb.org/t/p/w500/yVqtzYkxx8EDEZql4JfBUzCcejq.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/mvq0BxiAkkoYo1lLJ5rS6rssqll.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1457866&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1457866&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1457866?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1457866",
+        "twoembed": "https://www.2embed.cc/embed/1457866"
+      }
+    },
+    {
+      "id": 1400336,
+      "type": "movie",
+      "title": "Entrando Numa Grande Fria",
+      "original_title": "Focker In-Law",
+      "year": "2026",
+      "rating": 6.7,
+      "poster": "https://image.tmdb.org/t/p/w500/aoJYSUEBOS1MYEf4nqjsH0K3PWB.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/6IfsmHoVWwgJwzxA9DLim2XZbSn.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1400336&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1400336&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1400336?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1400336",
+        "twoembed": "https://www.2embed.cc/embed/1400336"
+      }
+    },
+    {
+      "id": 249037,
+      "type": "tv",
+      "title": "O Gêmeo",
+      "original_title": "The Twin",
+      "year": "2027",
+      "rating": 8.2,
+      "poster": "https://image.tmdb.org/t/p/w500/hi3ElruL8XVwe6cBmKFpBsnFNd5.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/jVngpjvlTHJBCIejlGCPjkRZGA4.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=249037&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=249037&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/249037/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/249037&s=1&e=1"
+      }
+    },
+    {
+      "id": 1339713,
+      "type": "movie",
+      "title": "Obsessão",
+      "original_title": "Obsession",
+      "year": "2026",
+      "rating": 8.1,
+      "poster": "https://image.tmdb.org/t/p/w500/k8o9SAPxgSxmMCVhEdwSx3ctmd9.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/5lTZyuBTNOfawsfPT8Q0cIg6qAF.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1339713&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1339713&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1339713?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1339713",
+        "twoembed": "https://www.2embed.cc/embed/1339713"
+      }
+    },
+    {
+      "id": 940009,
+      "type": "movie",
+      "title": "Ray Gunn",
+      "original_title": "Ray Gunn",
+      "year": "2026",
+      "rating": 7.8,
+      "poster": "https://image.tmdb.org/t/p/w500/zSy4FqG1TLGxOewR8up3nuK7E5g.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/16Ofd22lSAlOxnKPffIuJiUrBm.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=940009&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=940009&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/940009?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/940009",
+        "twoembed": "https://www.2embed.cc/embed/940009"
+      }
+    },
+    {
+      "id": 1260649,
+      "type": "movie",
+      "title": "Jumanji: Mundo Real",
+      "original_title": "Jumanji: Open World",
+      "year": "2026",
+      "rating": 6.9,
+      "poster": "https://image.tmdb.org/t/p/w500/AfkMmf0xkazKDgtFjN0mHcW4DYN.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/a8xudyesPoFALJ7l56MY27MJivu.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1260649&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1260649&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1260649?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1260649",
+        "twoembed": "https://www.2embed.cc/embed/1260649"
+      }
+    },
+    {
+      "id": 791523,
+      "type": "movie",
+      "title": "O Bosque Selvagem",
+      "original_title": "Wildwood",
+      "year": "2026",
+      "rating": 8.2,
+      "poster": "https://image.tmdb.org/t/p/w500/mcuUYNWGJHPEaRumOlgSZCzMRPc.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/cf7cL3raEGYTGa3qT8LOas7QWgN.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=791523&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=791523&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/791523?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/791523",
+        "twoembed": "https://www.2embed.cc/embed/791523"
+      }
+    },
+    {
+      "id": 1585239,
+      "type": "movie",
+      "title": "Club Kid",
+      "original_title": "Club Kid",
+      "year": "2026",
+      "rating": 7.6,
+      "poster": "https://image.tmdb.org/t/p/w500/gUJKNL1fYt3p5ZXWqvcqfh6BeyY.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/m5zcXuV4qR9fBgXjPndLIPOcasF.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1585239&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1585239&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1585239?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1585239",
+        "twoembed": "https://www.2embed.cc/embed/1585239"
+      }
+    },
+    {
+      "id": 1375441,
+      "type": "movie",
+      "title": "Primetime",
+      "original_title": "Primetime",
+      "year": "2026",
+      "rating": 6.6,
+      "poster": "https://image.tmdb.org/t/p/w500/vuhUSvoR20hbYqOdjPCAVobFdbA.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/4E5RVsSUG1A4Adwbqupu5w6kofZ.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1375441&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1375441&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1375441?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1375441",
+        "twoembed": "https://www.2embed.cc/embed/1375441"
+      }
+    },
+    {
+      "id": 1620334,
+      "type": "movie",
+      "title": "Dando o Troco",
+      "original_title": "Zemsta",
+      "year": "2026",
+      "rating": 5.9,
+      "poster": "https://image.tmdb.org/t/p/w500/7RnXB04o8NfDJZ2ShyWuncGIpvQ.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/cKXBKO9H18tOB7L4WBnj29gH0tO.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1620334&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1620334&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1620334?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1620334",
+        "twoembed": "https://www.2embed.cc/embed/1620334"
+      }
+    },
+    {
+      "id": 1623160,
+      "type": "movie",
+      "title": "Em Nome de Outro",
+      "original_title": "En nombre de otro",
+      "year": "2026",
+      "rating": 7.8,
+      "poster": "https://image.tmdb.org/t/p/w500/8GvhqilazqYzMXhpOGKIbYOb0xt.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/o8lwVSOsDpSrnxPi3C10lx1bPj3.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1623160&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1623160&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1623160?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1623160",
+        "twoembed": "https://www.2embed.cc/embed/1623160"
+      }
+    },
+    {
+      "id": 693134,
+      "type": "movie",
+      "title": "Duna: Parte Dois",
+      "original_title": "Dune: Part Two",
+      "year": "2024",
+      "rating": 8.1,
+      "poster": "https://image.tmdb.org/t/p/w500/4wjhyGxI1DWjwTQvJsSWcjp0n6F.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/24Ov8wnusgnzXwjV1eDm0Lzo5da.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=693134&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=693134&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/693134?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/693134",
+        "twoembed": "https://www.2embed.cc/embed/693134"
+      }
+    },
+    {
+      "id": 771,
+      "type": "movie",
+      "title": "Esqueceram de Mim",
+      "original_title": "Home Alone",
+      "year": "1990",
+      "rating": 7.5,
+      "poster": "https://image.tmdb.org/t/p/w500/AeaRJ5a4SxFJSo4AHOLKpr3PEyi.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/ih2xVgeMS8R5WUetYE8Mr9hVTlB.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=771&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=771&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/771?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/771",
+        "twoembed": "https://www.2embed.cc/embed/771"
+      }
+    },
+    {
+      "id": 1145110,
+      "type": "movie",
+      "title": "किंग",
+      "original_title": "किंग",
+      "year": "2026",
+      "rating": 6.0,
+      "poster": "https://image.tmdb.org/t/p/w500/mCeqj456ZX9ylpdgOfUAdffF8xM.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/tInyP783MTHruydmJMSo7mfag1U.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1145110&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1145110&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/1145110?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/1145110",
+        "twoembed": "https://www.2embed.cc/embed/1145110"
+      }
+    },
+    {
+      "id": 671,
+      "type": "movie",
+      "title": "Harry Potter e a Pedra Filosofal",
+      "original_title": "Harry Potter and the Philosopher's Stone",
+      "year": "2001",
+      "rating": 7.9,
+      "poster": "https://image.tmdb.org/t/p/w500/4rtsbE9aQ1qw4gv7yYwaNYfWFoS.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/hziiv14OpD73u9gAak4XDDfBKa2.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=671&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=671&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/671?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/671",
+        "twoembed": "https://www.2embed.cc/embed/671"
+      }
+    },
+    {
+      "id": 687163,
+      "type": "movie",
+      "title": "Devoradores de Estrelas",
+      "original_title": "Project Hail Mary",
+      "year": "2026",
+      "rating": 8.6,
+      "poster": "https://image.tmdb.org/t/p/w500/2i8uru7rlbHKaoIbC2V4FZLT7uW.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/umtXaHDmICqfgoQGghx11Y3sSCW.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=687163&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=687163&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/687163?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/687163",
+        "twoembed": "https://www.2embed.cc/embed/687163"
+      }
+    },
+    {
+      "id": 438631,
+      "type": "movie",
+      "title": "Duna",
+      "original_title": "Dune",
+      "year": "2021",
+      "rating": 7.8,
+      "poster": "https://image.tmdb.org/t/p/w500/uzERcfV2rSHNhW5eViQiO9hNiA7.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/fAccm71iLrz8MTZ5ite2hgWV7I4.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=438631&type=movie",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=438631&type=movie&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/filme/438631?autoplay=1",
+        "watchplay": "https://v2.watchplay.shop/movie/438631",
+        "twoembed": "https://www.2embed.cc/embed/438631"
+      }
+    },
+    {
+      "id": 337372,
+      "type": "tv",
+      "title": "Eşref Tek",
+      "original_title": "Eşref Tek",
+      "year": "2026",
+      "rating": 8.8,
+      "poster": "https://image.tmdb.org/t/p/w500/g7HLi8pEZR43E7wEXrJiAk8QzHx.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/3P08tbT8Qhclaj5a2nxOyyNGrkU.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=337372&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=337372&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/337372/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/337372&s=1&e=1"
+      }
+    },
+    {
+      "id": 65733,
+      "type": "tv",
+      "title": "Doraemon: O Gato do Futuro",
+      "original_title": "ドラえもん",
+      "year": "2005",
+      "rating": 8.1,
+      "poster": "https://image.tmdb.org/t/p/w500/jzd80ryL0kTBgvXVLeh01cJdNFv.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/c2oiRa7V3bQzof4wVGzLXtWJ5QU.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=65733&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=65733&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/65733/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/65733&s=1&e=1"
+      }
+    },
+    {
+      "id": 153485,
+      "type": "tv",
+      "title": "サザエさん",
+      "original_title": "サザエさん",
+      "year": "1969",
+      "rating": 7.0,
+      "poster": "https://image.tmdb.org/t/p/w500/ovOdOiGr0xHxB8rCwLSXAchCrta.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/tsCAhbrs3RIsHz5sdURsWxqTNAK.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=153485&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=153485&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/153485/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/153485&s=1&e=1"
+      }
+    },
+    {
+      "id": 57775,
+      "type": "tv",
+      "title": "Chibi Maruko-chan",
+      "original_title": "ちびまる子ちゃん",
+      "year": "1990",
+      "rating": 7.7,
+      "poster": "https://image.tmdb.org/t/p/w500/auruoMM9a9c4diotHvI5v7dKFbF.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/vuajwjep1FxphPhMEWKv4bfrCnf.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=57775&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=57775&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/57775/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/57775&s=1&e=1"
+      }
+    },
+    {
+      "id": 33238,
+      "type": "tv",
+      "title": "Running Man",
+      "original_title": "런닝맨",
+      "year": "2010",
+      "rating": 8.1,
+      "poster": "https://image.tmdb.org/t/p/w500/15SMnscZqd7HZ0bzruatOcKUlOV.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/wsHj4oHQJoe7DMYaqNFwVoyLiAh.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=33238&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=33238&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/33238/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/33238&s=1&e=1"
+      }
+    },
+    {
+      "id": 34860,
+      "type": "tv",
+      "title": "忍たま乱太郎",
+      "original_title": "忍たま乱太郎",
+      "year": "1993",
+      "rating": 6.9,
+      "poster": "https://image.tmdb.org/t/p/w500/fzNiSp0HhCthOTYu9IYWlPPa7fU.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/4fVwc77cov2q9i0szzYhlkAaqza.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=34860&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=34860&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/34860/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/34860&s=1&e=1"
+      }
+    },
+    {
+      "id": 67384,
+      "type": "tv",
+      "title": "Golias",
+      "original_title": "Goliath",
+      "year": "2016",
+      "rating": 7.6,
+      "poster": "https://image.tmdb.org/t/p/w500/yiTTeFYdfQqkBLJLbuyZqnXC2kE.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/ypWZ3iWt16kOoXfaD7KzgPqa8Bl.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=67384&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=67384&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/67384/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/67384&s=1&e=1"
+      }
+    },
+    {
+      "id": 2661,
+      "type": "tv",
+      "title": "Kamen Rider",
+      "original_title": "仮面ライダー",
+      "year": "1971",
+      "rating": 6.4,
+      "poster": "https://image.tmdb.org/t/p/w500/fIJNVBa6MJStPiOvhLV69nAdu0e.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/usLRh1bcbL0Q9X8zf6rL4OV1qrA.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=2661&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=2661&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/2661/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/2661&s=1&e=1"
+      }
+    },
+    {
+      "id": 2734,
+      "type": "tv",
+      "title": "Lei & Ordem: Unidade de Vítimas Especiais",
+      "original_title": "Law & Order: Special Victims Unit",
+      "year": "1999",
+      "rating": 8.0,
+      "poster": "https://image.tmdb.org/t/p/w500/nYkYmNFfKydgrcO45oNjOnW0FDJ.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/xhK9YCxNwnE0OB1SWvCY39heHQI.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=2734&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=2734&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/2734/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/2734&s=1&e=1"
+      }
+    },
+    {
+      "id": 79744,
+      "type": "tv",
+      "title": "O Novato",
+      "original_title": "The Rookie",
+      "year": "2018",
+      "rating": 8.5,
+      "poster": "https://image.tmdb.org/t/p/w500/yCPGrd6fzbftuaH97OUS6tUdE4B.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/6iNWfGVCEfASDdlNb05TP5nG0ll.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=79744&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=79744&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/79744/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/79744&s=1&e=1"
+      }
+    },
+    {
+      "id": 18495,
+      "type": "tv",
+      "title": "논스톱",
+      "original_title": "논스톱",
+      "year": "2000",
+      "rating": 5.3,
+      "poster": "https://image.tmdb.org/t/p/w500/elXJzhz1dM0lO7fK2BfO2pVtC7l.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/6HBi1vfb70PfeTx78BKv2md42mm.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=18495&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=18495&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/18495/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/18495&s=1&e=1"
+      }
+    },
+    {
+      "id": 9537,
+      "type": "tv",
+      "title": "あたしンち",
+      "original_title": "あたしンち",
+      "year": "2002",
+      "rating": 8.4,
+      "poster": "https://image.tmdb.org/t/p/w500/bQCZvbyTJFWt3majCn37ykJBpIf.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/j6jHIjnyCT5YwxEKu7c8e7DS57V.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=9537&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=9537&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/9537/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/9537&s=1&e=1"
+      }
+    },
+    {
+      "id": 5092,
+      "type": "tv",
+      "title": "무한도전",
+      "original_title": "무한도전",
+      "year": "2005",
+      "rating": 7.6,
+      "poster": "https://image.tmdb.org/t/p/w500/fpXfEfcZu5uDTOKqjwXSGgrL4iY.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/s2qJb1FLwp1Mse9lY08JqgMp0kw.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=5092&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=5092&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/5092/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/5092&s=1&e=1"
+      }
+    },
+    {
+      "id": 60572,
+      "type": "tv",
+      "title": "Pokémon",
+      "original_title": "ポケットモンスター",
+      "year": "1997",
+      "rating": 8.0,
+      "poster": "https://image.tmdb.org/t/p/w500/ck1nfqYxMkiGvBVztIuM6b7fHoC.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/yYpQV25I7XB6S0POJOScPjxYWV5.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=60572&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=60572&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/60572/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/60572&s=1&e=1"
+      }
+    },
+    {
+      "id": 107113,
+      "type": "tv",
+      "title": "Only Murders in the Building",
+      "original_title": "Only Murders in the Building",
+      "year": "2021",
+      "rating": 8.4,
+      "poster": "https://image.tmdb.org/t/p/w500/cpwpCgSadr6BFSyY7PGs74PbiV9.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/5GLTnUnyGVA2jGFFG9VcWRQGlM8.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=107113&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=107113&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/107113/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/107113&s=1&e=1"
+      }
+    },
+    {
+      "id": 30623,
+      "type": "tv",
+      "title": "Crayon Shin-chan",
+      "original_title": "クレヨンしんちゃん",
+      "year": "1992",
+      "rating": 7.7,
+      "poster": "https://image.tmdb.org/t/p/w500/hHEW7BZbufaM0erzk0jtW5bB3gn.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/2vEu810kBAgeyEvIYsCbNpPl4mf.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=30623&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=30623&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/30623/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/30623&s=1&e=1"
+      }
+    },
+    {
+      "id": 549,
+      "type": "tv",
+      "title": "Lei & Ordem",
+      "original_title": "Law & Order",
+      "year": "1990",
+      "rating": 7.3,
+      "poster": "https://image.tmdb.org/t/p/w500/3NYN6Paxb2FzIfR9sQEyH1HG1Vw.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/hrfP9BQ4mOMZOa8nHbFJLSDHBLz.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=549&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=549&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/549/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/549&s=1&e=1"
+      }
+    },
+    {
+      "id": 5920,
+      "type": "tv",
+      "title": "O Mentalista",
+      "original_title": "The Mentalist",
+      "year": "2008",
+      "rating": 8.4,
+      "poster": "https://image.tmdb.org/t/p/w500/bJ0SNoD0DchXo5nH3N81ABIe3H.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/rJFqKcmMSttdNP58l0dVzY2NcTA.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=5920&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=5920&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/5920/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/5920&s=1&e=1"
+      }
+    },
+    {
+      "id": 1434,
+      "type": "tv",
+      "title": "Uma Família da Pesada",
+      "original_title": "Family Guy",
+      "year": "1999",
+      "rating": 7.4,
+      "poster": "https://image.tmdb.org/t/p/w500/j28XGzAhvJNGWEHbYrzvREw7kKd.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/jbTqU6BJMufoMnPSlO4ThrcXs3Y.jpg",
+      "cinema_url": "https://darkflix3.github.io/darkflix/cinema.html?id=1434&type=tv&s=1&e=1",
+      "cinema_url_clean": "https://darkflix3.github.io/darkflix/cinema.html?id=1434&type=tv&s=1&e=1&hud=0",
+      "servers": {
+        "myembed": "https://myembed.shop/serie/1434/1/1?autoplay=1",
+        "twoembed": "https://www.2embed.cc/embedtv/1434&s=1&e=1"
       }
     }
   ]
