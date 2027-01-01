@@ -13525,9 +13525,71 @@ const STATE = {
     }
   });
 
+  // ========== Tema Especial Ano Novo 2027 (Auto-removido em 02/01/2027) ==========
+  function isNewYear2027Active(now = new Date()) {
+    return now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 1;
+  }
+
+  function disableNewYear2027Theme() {
+    document.body.classList.remove('newyear-2027');
+    const sparkles = document.getElementById('newyear-sparkles');
+    if (sparkles) sparkles.innerHTML = '';
+    const banner = document.getElementById('newyear-banner');
+    if (banner) banner.classList.add('dismissed');
+  }
+
+  function initNewYear2027Theme() {
+    const now = new Date();
+    if (!isNewYear2027Active(now)) {
+      disableNewYear2027Theme();
+      return;
+    }
+
+    document.body.classList.add('newyear-2027');
+
+    const banner = document.getElementById('newyear-banner');
+    const closeBtn = document.getElementById('newyear-banner-close');
+    if (banner && sessionStorage.getItem('darkflix_ny2027_dismissed') === '1') {
+      banner.classList.add('dismissed');
+    }
+    if (closeBtn && banner) {
+      closeBtn.addEventListener('click', () => {
+        banner.classList.add('dismissed');
+        sessionStorage.setItem('darkflix_ny2027_dismissed', '1');
+      });
+    }
+
+    const sparkles = document.getElementById('newyear-sparkles');
+    if (sparkles && sparkles.childElementCount === 0) {
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'newyear-sparkle';
+        const size = 3 + (i % 4) * 1.5;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${(i * 5.6 + (i % 3) * 1.7) % 98}%`;
+        dot.style.animationDuration = `${7 + (i % 5) * 1.8}s`;
+        dot.style.animationDelay = `${-(i * 0.9)}s`;
+        sparkles.appendChild(dot);
+      }
+    }
+
+    // Remover automaticamente à meia-noite de 02/01/2027 mesmo com a aba aberta
+    const expiresAt = new Date(2027, 0, 2, 0, 0, 0, 0).getTime();
+    const msUntilExpire = expiresAt - now.getTime();
+    if (msUntilExpire > 0 && msUntilExpire <= 86400000) {
+      setTimeout(disableNewYear2027Theme, msUntilExpire + 250);
+    }
+  }
+
   // Run initial setup on load
   if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('DOMContentLoaded', () => {
+      initNewYear2027Theme();
+      initApp();
+    });
   } else {
+    initNewYear2027Theme();
     initApp();
   }

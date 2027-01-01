@@ -18,7 +18,7 @@
   <meta name="description" content="DarkFlix - Sua plataforma de streaming premium. Assista filmes e séries sem cadastro, com qualidade cinematográfica.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>DarkFlix — Filmes & Séries</title>
-  <link rel="stylesheet" href="style.css?v=3.8.0">
+  <link rel="stylesheet" href="style.css?v=3.9.0">
   <link rel="icon" href="assets/favicon1.jpg">
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/clappr@latest/dist/clappr.min.js"></script>
 </head>
@@ -85,6 +85,7 @@
           </text>
         </g>
       </svg>
+      <span id="newyear-logo-badge" class="newyear-logo-badge" aria-hidden="true">✨ 2027</span>
     </div>
     <nav class="nav" id="nav-menu">
       <a href="#" class="nav-link" data-page="home" id="nav-home">Início</a>
@@ -324,6 +325,12 @@
 
   <!-- ============ HOME PAGE ============ -->
   <div class="page-view" id="page-home">
+    <!-- Banner comemorativo Ano Novo 2027 (removido automaticamente em 02/01/2027) -->
+    <div id="newyear-banner" class="newyear-banner" role="status" aria-live="polite">
+      <span class="newyear-banner-text">🥂 <strong>Feliz Ano Novo 2027!</strong> Que o seu ano seja cheio de grandes histórias na DarkFlix ✨</span>
+      <button id="newyear-banner-close" class="newyear-banner-close" type="button" aria-label="Fechar aviso de Ano Novo" title="Fechar">✕</button>
+    </div>
+
     <section class="hero" id="hero-section">
       <div class="hero-backdrop" id="hero-backdrop"></div>
       <div class="hero-trailer" id="hero-trailer">
@@ -1323,8 +1330,11 @@
     <!-- Populated dynamically by JS -->
   </div>
 
+  <!-- Partículas sutis de Ano Novo 2027 (somem automaticamente em 02/01/2027) -->
+  <div id="newyear-sparkles" class="newyear-sparkles" aria-hidden="true"></div>
+
   <!-- Scripts -->
   <script src="movies-data.js?v=11.8.0"></script>
-  <script type="module" src="app.js?v=11.19.0"></script>
+  <script type="module" src="app.js?v=11.20.0"></script>
 </body>
 </html>
