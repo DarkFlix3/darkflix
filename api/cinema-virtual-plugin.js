@@ -109,8 +109,25 @@
       });
   }
 
+  function getDfGrade(root) {
+    var dfGrade = root.querySelector('.df-grade');
+    var origGrade = root.querySelector('.cv-grade:not(.df-grade)');
+    if (origGrade) origGrade.style.display = 'none';
+    if (!dfGrade) {
+      dfGrade = document.createElement('div');
+      dfGrade.className = 'cv-grade df-grade';
+      if (origGrade && origGrade.parentNode) {
+        origGrade.parentNode.insertBefore(dfGrade, origGrade.nextSibling);
+      } else {
+        var painel = root.querySelector('.cv-painel') || root;
+        painel.appendChild(dfGrade);
+      }
+    }
+    return dfGrade;
+  }
+
   function renderGrid(root, force) {
-    var grade = root.querySelector('.cv-grade');
+    var grade = getDfGrade(root);
     var rodape = root.querySelector('.cv-rodape');
     var buscaEl = root.querySelector('.cv-busca');
     if (!grade) return;
@@ -124,6 +141,7 @@
     var sig = (fullCatalogLoaded ? 'F:' : 'S:') + q + ':' + list.map(function (i) { return i.id; }).join(',');
     var alreadyHasDf = !!grade.querySelector('[data-df-id]');
     if (!force && alreadyHasDf && sig === lastRenderSig) return;
+    if (alreadyHasDf && sig === lastRenderSig) return;
     lastRenderSig = sig;
 
     if (!list.length) {
