@@ -297,8 +297,28 @@
     if (document.__dfDocControlsBound) return;
     document.__dfDocControlsBound = true;
     document.addEventListener('click', function (ev) {
-      if (!dfSessionActive) return;
       var t = ev.target;
+
+      // Interceptar clique em QUALQUER card de filme (#cinema-virtual) antes do cinema-virtual.js antigo
+      var card = t && t.closest ? t.closest('#cinema-virtual [data-df-id], #cinema-virtual [data-cv-filme]') : null;
+      if (card) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        var cid = card.dataset.dfId || card.dataset.cvFilme;
+        var ctitle = (card.querySelector('b') && card.querySelector('b').textContent) || 'Filme';
+        var pool = (searchItems || []).concat(catalogItems);
+        var item = pool.find(function (i) { return String(i.id) === String(cid); }) || {
+          id: cid,
+          type: card.dataset.dfType || 'movie',
+          title: ctitle,
+          year: '',
+          cinema_url_clean: CINEMA_BASE + '?id=' + encodeURIComponent(cid) + '&type=' + encodeURIComponent(card.dataset.dfType || 'movie') + '&hud=0'
+        };
+        openDarkFlixSession(document.getElementById('cinema-virtual'), item);
+        return;
+      }
+
+      if (!dfSessionActive) return;
       var reabrir = t && t.closest ? t.closest('#sessao-cinema-abrir') : null;
       if (reabrir) {
         ev.stopImmediatePropagation();
