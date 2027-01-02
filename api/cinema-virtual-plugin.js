@@ -1,8 +1,8 @@
 /**
- * DarkFlix Cinema Virtual Plugin (Auto-Protector)
- * Garante que a Sala de Cinema Virtual sempre carregue o catalogo completo
- * da DarkFlix (55+ titulos + busca dinamica), mesmo se cinema-virtual.js
- * for atualizado/sobrescrito por outro build.
+ * DarkFlix Cinema Virtual Plugin (Auto-Protector + Sincronia Telao 3D)
+ * - Garante catalogo completo da DarkFlix (55+ titulos + busca dinamica)
+ * - Espelha o proprio iframe da sessao dentro da cine_screen (telao 3D do jogo)
+ *   quando minimizado no Cinema Aurora, sem recarregar o video.
  */
 (function () {
   'use strict';
@@ -16,7 +16,26 @@
   var catalogItems = [];
   var searchItems = null;
   var searchTimer = null;
+  var dfSessionActive = false;
+  var dfMinimized = false;
   var currentItem = null;
+  var rafId = null;
+
+  // CSS para transformar #sessao-cinema no telao isometrico do jogo sem recarregar o iframe
+  var style = document.createElement('style');
+  style.textContent =
+    '#sessao-cinema.df-no-telao{' +
+    'left:0 !important;top:0 !important;right:auto !important;bottom:auto !important;' +
+    'width:192px !important;height:136px !important;z-index:41 !important;' +
+    'transform-origin:0 0 !important;pointer-events:none !important;' +
+    'overflow:hidden !important;background:#000 !important}' +
+    '#sessao-cinema.df-no-telao .cv-barra{display:none !important}' +
+    '#sessao-cinema.df-no-telao #sessao-cinema-player{' +
+    'width:480px !important;height:340px !important;' +
+    'transform:scale(0.4) !important;transform-origin:0 0 !important;' +
+    'border:0 !important;display:block !important}' +
+    '#sessao-cinema.df-telao-oculto{opacity:0 !important;pointer-events:none !important;transform:translate(-9999px,-9999px) !important}';
+  (document.head || document.documentElement).appendChild(style);
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -89,9 +108,106 @@
     }
   }
 
+  function getRoomName() {
+    var t = document.querySelector('#titulo strong');
+    return t ? t.textContent.trim() : '';
+  }
+
+  function updateGameScreenPosition() {
+    rafId = null;
+    var sessao = document.getElementById('sessao-cinema');
+    if (!dfSessionActive || !dfMinimized || !sessao) return;
+
+    rafId = requestAnimationFrame(updateGameScreenPosition);
+
+    var sala = getRoomName();
+    if (sala !== 'Cinema Aurora' && sala !== 'Bilheteria do Cinema') {
+      closeDarkFlixSession();
+      return;
+    }
+
+    var motor = window.motor;
+    var movel = motor && motor.sala && motor.sala.dados &&
+      motor.sala.dados.moveis.find(function (m) {
+        return m.classe && m.classe.split('*')[0] === 'cine_screen';
+      });
+
+    if (sala !== 'Cinema Aurora' || !motor || !movel || !motor.paraTela || !motor.canvas) {
+      sessao.classList.add('df-telao-oculto');
+      return;
+    }
+
+    var espelho = movel.dir === 2;
+    var origemMundo = [(movel.x - movel.y) * 32, (movel.x + movel.y) * 16 - (movel.z || 0) * 32];
+    var canto = espelho ? [-160, -74] : [-32, -170];
+    var zoom = motor.camera.zoom;
+    var tela = motor.paraTela(origemMundo[0] + canto[0], origemMundo[1] + canto[1]);
+    var ret = motor.canvas.getBoundingClientRect();
+    var x = ret.left + tela[0];
+    var y = ret.top + tela[1];
+    var inclinacao = (espelho ? -0.5 : 0.5) * zoom;
+
+    sessao.classList.remove('df-telao-oculto');
+    sessao.style.transform = 'matrix(' + zoom + ',' + inclinacao + ',0,' + zoom + ',' + x + ',' + y + ')';
+  }
+
+  function startScreenSync() {
+    if (!rafId) rafId = requestAnimationFrame(updateGameScreenPosition);
+  }
+
+  function stopScreenSync() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  function minimizeToGameScreen() {
+    var sessao = document.getElementById('sessao-cinema');
+    var reabrir = document.getElementById('sessao-cinema-abrir');
+    if (!sessao || !dfSessionActive) return;
+    dfMinimized = true;
+    sessao.hidden = false;
+    sessao.classList.add('df-no-telao');
+    if (reabrir) {
+      reabrir.hidden = false;
+      reabrir.textContent = '🎬 Abrir sessão' + (currentItem ? ': ' + currentItem.title : '');
+    }
+    startScreenSync();
+  }
+
+  function restoreFullscreenSession() {
+    var sessao = document.getElementById('sessao-cinema');
+    var reabrir = document.getElementById('sessao-cinema-abrir');
+    if (!sessao || !dfSessionActive) return;
+    dfMinimized = false;
+    stopScreenSync();
+    sessao.classList.remove('df-no-telao', 'df-telao-oculto');
+    sessao.style.transform = '';
+    sessao.hidden = false;
+    if (reabrir) reabrir.hidden = true;
+  }
+
+  function closeDarkFlixSession() {
+    dfSessionActive = false;
+    dfMinimized = false;
+    currentItem = null;
+    stopScreenSync();
+    var sessao = document.getElementById('sessao-cinema');
+    var iframe = document.getElementById('sessao-cinema-player');
+    var reabrir = document.getElementById('sessao-cinema-abrir');
+    if (iframe) iframe.src = 'about:blank';
+    if (sessao) {
+      sessao.classList.remove('df-no-telao', 'df-telao-oculto');
+      sessao.style.transform = '';
+      sessao.hidden = true;
+    }
+    if (reabrir) reabrir.hidden = true;
+  }
+
   function openDarkFlixSession(root, item) {
     if (!item) return;
     currentItem = item;
+    dfSessionActive = true;
+    dfMinimized = false;
+    stopScreenSync();
     root.hidden = true;
 
     // Pausa telão de trailers para não tocar dois áudios juntos
@@ -107,6 +223,9 @@
     var reabrir = document.getElementById('sessao-cinema-abrir');
     if (!sessao || !iframe) return;
 
+    sessao.classList.remove('df-no-telao', 'df-telao-oculto');
+    sessao.style.transform = '';
+
     var nomeEl = sessao.querySelector('.cv-nome');
     if (nomeEl) nomeEl.textContent = 'Passando agora: ' + item.title + (item.year ? ' (' + item.year + ')' : '');
 
@@ -121,6 +240,42 @@
     if (reabrir) reabrir.hidden = true;
     iframe.hidden = false;
     iframe.src = item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0');
+  }
+
+  function bindSessionControls() {
+    var sessao = document.getElementById('sessao-cinema');
+    var reabrir = document.getElementById('sessao-cinema-abrir');
+    if (sessao && !sessao.dataset.dfBound) {
+      sessao.dataset.dfBound = '1';
+      sessao.addEventListener('click', function (ev) {
+        if (!dfSessionActive) return;
+        var b = ev.target.closest ? ev.target.closest('[data-cv]') : null;
+        if (!b) return;
+        if (b.dataset.cv === 'minimizar') {
+          ev.stopImmediatePropagation();
+          ev.preventDefault();
+          minimizeToGameScreen();
+        } else if (b.dataset.cv === 'sair') {
+          ev.stopImmediatePropagation();
+          ev.preventDefault();
+          closeDarkFlixSession();
+        } else if (b.dataset.cv === 'trocar') {
+          dfMinimized = false;
+          stopScreenSync();
+          sessao.classList.remove('df-no-telao', 'df-telao-oculto');
+          sessao.style.transform = '';
+        }
+      }, true);
+    }
+    if (reabrir && !reabrir.dataset.dfBound) {
+      reabrir.dataset.dfBound = '1';
+      reabrir.addEventListener('click', function (ev) {
+        if (!dfSessionActive) return;
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        restoreFullscreenSession();
+      }, true);
+    }
   }
 
   function attachPlugin(root) {
@@ -176,6 +331,7 @@
   function scan() {
     var root = document.getElementById('cinema-virtual');
     if (root) attachPlugin(root);
+    bindSessionControls();
   }
 
   scan();
