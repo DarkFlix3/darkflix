@@ -227,7 +227,7 @@
   }
 
   function connectAsWebRtcViewer(broadcastId) {
-    if (!broadcastId || activeBroadcastId === broadcastId) return;
+    if (!broadcastId || broadcastId.indexOf('bc_') !== 0 || activeBroadcastId === broadcastId) return;
     activeBroadcastId = broadcastId;
     if (viewerSignalTimer) { clearInterval(viewerSignalTimer); viewerSignalTimer = null; }
     if (viewerPc) { try { viewerPc.close(); } catch (e) {} viewerPc = null; }
@@ -604,19 +604,16 @@
       nomeEl.textContent = (data.webrtcPeerId ? '📡 Ao vivo: ' : 'Passando agora: ') + item.title + (item.year ? ' (' + item.year + ')' : '');
     }
 
-    if (data.webrtcPeerId) {
-      if (iframe) { iframe.src = 'about:blank'; iframe.hidden = true; iframe.style.display = 'none'; }
-    } else {
-      iframe.hidden = false;
-      iframe.style.display = 'block';
-      iframe.src = joinUrl;
-    }
+    // Mantém o player normal visível como garantia até a stream WebRTC chegar de fato no ontrack
+    iframe.hidden = false;
+    iframe.style.display = 'block';
+    iframe.src = joinUrl;
 
     // Entra direto no telão 3D do Cinema Aurora (e libera botão para abrir em tela cheia)
     sessao.hidden = false;
     sessao.style.display = 'flex';
     minimizeToGameScreen();
-    if (data.webrtcPeerId) {
+    if (data.webrtcPeerId && data.webrtcPeerId.indexOf('bc_') === 0) {
       connectAsWebRtcViewer(data.webrtcPeerId);
     }
   }
