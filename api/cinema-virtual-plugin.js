@@ -33,7 +33,7 @@
     'overflow:hidden !important;background:#000 !important}' +
     '#sessao-cinema.df-no-telao .cv-barra{display:none !important}' +
     '#sessao-cinema.df-no-telao #sessao-cinema-player{' +
-    'width:480px !important;height:340px !important;' +
+    'flex:none !important;width:480px !important;height:340px !important;' +
     'transform:scale(0.4) !important;transform-origin:0 0 !important;' +
     'border:0 !important;display:block !important}' +
     '#sessao-cinema.df-telao-oculto{opacity:0 !important;pointer-events:none !important;transform:translate(-9999px,-9999px) !important}';
@@ -283,40 +283,44 @@
     iframe.src = item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0');
   }
 
-  function bindSessionControls() {
-    var sessao = document.getElementById('sessao-cinema');
-    var reabrir = document.getElementById('sessao-cinema-abrir');
-    if (sessao && !sessao.dataset.dfBound) {
-      sessao.dataset.dfBound = '1';
-      sessao.addEventListener('click', function (ev) {
-        if (!dfSessionActive) return;
-        var b = ev.target.closest ? ev.target.closest('[data-cv]') : null;
-        if (!b) return;
-        if (b.dataset.cv === 'minimizar') {
-          ev.stopImmediatePropagation();
-          ev.preventDefault();
-          minimizeToGameScreen();
-        } else if (b.dataset.cv === 'sair') {
-          ev.stopImmediatePropagation();
-          ev.preventDefault();
-          closeDarkFlixSession();
-        } else if (b.dataset.cv === 'trocar') {
-          dfMinimized = false;
-          stopScreenSync();
-          sessao.classList.remove('df-no-telao', 'df-telao-oculto');
-          sessao.style.transform = '';
-        }
-      }, true);
-    }
-    if (reabrir && !reabrir.dataset.dfBound) {
-      reabrir.dataset.dfBound = '1';
-      reabrir.addEventListener('click', function (ev) {
-        if (!dfSessionActive) return;
+  function bindDocumentControls() {
+    if (document.__dfDocControlsBound) return;
+    document.__dfDocControlsBound = true;
+    document.addEventListener('click', function (ev) {
+      if (!dfSessionActive) return;
+      var t = ev.target;
+      var reabrir = t && t.closest ? t.closest('#sessao-cinema-abrir') : null;
+      if (reabrir) {
         ev.stopImmediatePropagation();
         ev.preventDefault();
         restoreFullscreenSession();
-      }, true);
-    }
+        return;
+      }
+      var b = t && t.closest ? t.closest('#sessao-cinema [data-cv]') : null;
+      if (!b) return;
+      if (b.dataset.cv === 'minimizar') {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        minimizeToGameScreen();
+      } else if (b.dataset.cv === 'sair') {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        closeDarkFlixSession();
+      } else if (b.dataset.cv === 'trocar') {
+        dfMinimized = false;
+        stopScreenSync();
+        var sessao = document.getElementById('sessao-cinema');
+        if (sessao) {
+          sessao.classList.remove('df-no-telao', 'df-telao-oculto');
+          sessao.style.transform = '';
+        }
+      }
+    }, true);
+  }
+  bindDocumentControls();
+
+  function bindSessionControls() {
+    bindDocumentControls();
   }
 
   function attachPlugin(root) {
