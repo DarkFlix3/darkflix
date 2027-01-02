@@ -493,11 +493,17 @@
     if (telaJogo) telaJogo.hidden = true;
 
     var nomeEl = sessao.querySelector('.cv-nome');
-    if (nomeEl) nomeEl.textContent = 'Passando agora: ' + item.title + (item.year ? ' (' + item.year + ')' : '');
+    if (nomeEl) {
+      nomeEl.textContent = (data.webrtcPeerId ? '📡 Ao vivo: ' : 'Passando agora: ') + item.title + (item.year ? ' (' + item.year + ')' : '');
+    }
 
-    iframe.hidden = false;
-    iframe.style.display = 'block';
-    iframe.src = joinUrl;
+    if (data.webrtcPeerId) {
+      if (iframe) { iframe.src = 'about:blank'; iframe.hidden = true; iframe.style.display = 'none'; }
+    } else {
+      iframe.hidden = false;
+      iframe.style.display = 'block';
+      iframe.src = joinUrl;
+    }
 
     // Entra direto no telão 3D do Cinema Aurora (e libera botão para abrir em tela cheia)
     sessao.hidden = false;
