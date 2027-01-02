@@ -51,6 +51,7 @@
   var localStream = null;
   var webrtcActive = false;
   var activeBroadcastId = '';
+  var myBroadcastId = '';
   var hostSignalTimer = null;
   var viewerSignalTimer = null;
   var hostPcs = {};
@@ -113,6 +114,7 @@
   function stopWebRtc() {
     webrtcActive = false;
     activeBroadcastId = '';
+    myBroadcastId = '';
     if (hostSignalTimer) { clearInterval(hostSignalTimer); hostSignalTimer = null; }
     if (viewerSignalTimer) { clearInterval(viewerSignalTimer); viewerSignalTimer = null; }
     Object.keys(hostPcs).forEach(function (k) {
@@ -183,12 +185,31 @@
       }
       return;
     }
-    navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 24 }, audio: true, selfBrowserSurface: 'exclude' }).then(function (stream) {
+    navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 24 },
+      audio: true,
+      selfBrowserSurface: 'exclude',
+      preferCurrentTab: false,
+      surfaceSwitching: 'include'
+    }).then(function (stream) {
+      if (viewerPc) { try { viewerPc.close(); } catch (e) {} viewerPc = null; }
+      if (viewerSignalTimer) { clearInterval(viewerSignalTimer); viewerSignalTimer = null; }
+      activeBroadcastId = '';
       localStream = stream;
       webrtcActive = true;
+      isHostSession = true;
+      if (!currentSessionId) {
+        currentSessionId = 'df_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      }
       var broadcastId = 'bc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      myBroadcastId = broadcastId;
       var btn = document.getElementById('df-live-cast-btn');
       if (btn) btn.textContent = '🔴 Parar transmissão';
+      var sessaoEl = document.getElementById('sessao-cinema');
+      var nomeEl = sessaoEl ? sessaoEl.querySelector('.cv-nome') : null;
+      if (nomeEl && currentItem) {
+        nomeEl.textContent = '🔴 Ao vivo (transmitindo): ' + currentItem.title + (currentItem.year ? ' (' + currentItem.year + ')' : '');
+      }
       var vt = stream.getVideoTracks()[0];
       if (vt) vt.onended = function () { stopWebRtc(); };
 
@@ -227,7 +248,7 @@
   }
 
   function connectAsWebRtcViewer(broadcastId) {
-    if (!broadcastId || broadcastId.indexOf('bc_') !== 0 || activeBroadcastId === broadcastId) return;
+    if (!broadcastId || broadcastId.indexOf('bc_') !== 0 || activeBroadcastId === broadcastId || broadcastId === myBroadcastId || localStream || isHostSession) return;
     activeBroadcastId = broadcastId;
     if (viewerSignalTimer) { clearInterval(viewerSignalTimer); viewerSignalTimer = null; }
     if (viewerPc) { try { viewerPc.close(); } catch (e) {} viewerPc = null; }
@@ -649,9 +670,9 @@
         }
         return;
       }
-      if (data.sessionId && data.sessionId !== currentSessionId) {
+      if (data.sessionId && data.sessionId !== currentSessionId && !localStream && !isHostSession) {
         joinSharedSession(data);
-      } else if (data.webrtcPeerId && !isHostSession && data.webrtcPeerId !== activeBroadcastId) {
+      } else if (data.webrtcPeerId && !isHostSession && !localStream && data.webrtcPeerId !== myBroadcastId && data.webrtcPeerId !== activeBroadcastId) {
         connectAsWebRtcViewer(data.webrtcPeerId);
       }
     });
