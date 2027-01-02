@@ -79,34 +79,47 @@
     };
   }
 
+  function httpGetJson(url, ok, fail) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.timeout = 12000;
+      xhr.onload = function () {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { ok(JSON.parse(xhr.responseText)); } catch (e) { if (fail) fail(e); }
+        } else if (fail) { fail(new Error('HTTP ' + xhr.status)); }
+      };
+      xhr.onerror = function () { if (fail) fail(new Error('XHR error')); };
+      xhr.ontimeout = function () { if (fail) fail(new Error('XHR timeout')); };
+      xhr.send();
+    } catch (e) { if (fail) fail(e); }
+  }
+
   function loadCatalog(cb) {
     if (fullCatalogLoaded) { cb(false); return; }
     if (loadingCatalog) return;
     loadingCatalog = true;
-    fetch(CATALOG_URL + '?t=' + Date.now())
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
+    httpGetJson(CATALOG_URL + '?t=' + Date.now(), function (d) {
+      loadingCatalog = false;
+      if (d && Array.isArray(d.items) && d.items.length) {
+        catalogItems = d.items;
+        fullCatalogLoaded = true;
+      }
+      cb(true);
+    }, function () {
+      httpGetJson('https://api.themoviedb.org/3/trending/all/week?api_key=' + TMDB_KEY + '&language=pt-BR', function (d) {
         loadingCatalog = false;
-        if (d && Array.isArray(d.items) && d.items.length) {
-          catalogItems = d.items;
+        var res = (d.results || []).filter(function (x) { return x.media_type !== 'person' && x.poster_path; }).map(mapTmdb);
+        if (res.length) {
+          catalogItems = res;
           fullCatalogLoaded = true;
         }
         cb(true);
-      })
-      .catch(function () {
-        fetch('https://api.themoviedb.org/3/trending/all/week?api_key=' + TMDB_KEY + '&language=pt-BR')
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            loadingCatalog = false;
-            var res = (d.results || []).filter(function (x) { return x.media_type !== 'person' && x.poster_path; }).map(mapTmdb);
-            if (res.length) {
-              catalogItems = res;
-              fullCatalogLoaded = true;
-            }
-            cb(true);
-          })
-          .catch(function () { loadingCatalog = false; cb(false); });
+      }, function () {
+        loadingCatalog = false;
+        cb(false);
       });
+    });
   }
 
   function getDfGrade(root) {
@@ -421,13 +434,10 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
           if (termo.length < 2) return;
-          fetch('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&language=pt-BR&query=' + encodeURIComponent(termo))
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-              searchItems = (d.results || []).filter(function (x) { return x.media_type !== 'person'; }).slice(0, 18).map(mapTmdb);
-              renderGrid(root);
-            })
-            .catch(function () {});
+          httpGetJson('https://api.themoviedb.org/3/search/multi?api_key=' + TMDB_KEY + '&language=pt-BR&query=' + encodeURIComponent(termo), function (d) {
+            searchItems = (d.results || []).filter(function (x) { return x.media_type !== 'person'; }).slice(0, 18).map(mapTmdb);
+            renderGrid(root, true);
+          });
         }, 320);
       });
     }
