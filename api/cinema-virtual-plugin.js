@@ -126,7 +126,16 @@
       }
       loadPeerJs(function () {
         var peerId = 'dfhost_' + (currentSessionId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '');
-        hostPeer = new window.Peer(peerId);
+        var calledPeers = {};
+        hostPeer = new window.Peer(peerId, {
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+              { urls: 'stun:stun2.l.google.com:19302' }
+            ]
+          }
+        });
         hostPeer.on('open', function (id) {
           if (!currentItem) return;
           publishRoomSession({
@@ -143,12 +152,14 @@
             }
           });
         });
+        function sendStreamTo(peerIdTarget) {
+          if (!peerIdTarget || calledPeers[peerIdTarget] || !localStream || !hostPeer) return;
+          calledPeers[peerIdTarget] = true;
+          try { hostPeer.call(peerIdTarget, localStream); } catch (e) {}
+        }
         hostPeer.on('connection', function (conn) {
-          conn.on('open', function () {
-            if (localStream && hostPeer) {
-              hostPeer.call(conn.peer, localStream);
-            }
-          });
+          conn.on('open', function () { sendStreamTo(conn.peer); });
+          conn.on('data', function () { sendStreamTo(conn.peer); });
         });
       });
     }).catch(function () {});
@@ -159,9 +170,20 @@
     activeWebrtcPeerId = targetPeerId;
     loadPeerJs(function () {
       if (viewerPeer) { try { viewerPeer.destroy(); } catch (e) {} }
-      viewerPeer = new window.Peer();
+      viewerPeer = new window.Peer({
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' }
+          ]
+        }
+      });
       viewerPeer.on('open', function () {
         var conn = viewerPeer.connect(targetPeerId);
+        conn.on('open', function () {
+          try { conn.send('watch'); } catch (e) {}
+        });
         conn.on('error', function () {});
       });
       viewerPeer.on('call', function (call) {
@@ -174,6 +196,7 @@
           if (ifr) { ifr.src = 'about:blank'; ifr.hidden = true; ifr.style.display = 'none'; }
           v.hidden = false;
           v.style.display = 'block';
+          v.setAttribute('playsinline', '');
           v.srcObject = remoteStream;
           v.muted = false;
           v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
