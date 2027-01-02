@@ -183,7 +183,7 @@
       }
       return;
     }
-    navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
+    navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 24 }, audio: true, selfBrowserSurface: 'exclude' }).then(function (stream) {
       localStream = stream;
       webrtcActive = true;
       var broadcastId = 'bc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
@@ -238,21 +238,37 @@
       pc.addTransceiver('video', { direction: 'recvonly' });
       pc.addTransceiver('audio', { direction: 'recvonly' });
 
-      var attached = false;
+      var remoteStream = new MediaStream();
+      var videoAttached = false;
       pc.ontrack = function (ev) {
-        if (attached) return;
-        var remoteStream = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
-        attached = true;
+        if (ev.track) {
+          remoteStream.addTrack(ev.track);
+        }
+        if (ev.track && ev.track.kind === 'video') {
+          videoAttached = true;
+        }
         var sessao = document.getElementById('sessao-cinema');
         var ifr = document.getElementById('sessao-cinema-player');
         var v = document.getElementById('sessao-cinema-video');
         if (!sessao || !v) return;
-        if (ifr) { ifr.src = 'about:blank'; ifr.hidden = true; ifr.style.display = 'none'; }
+        if (videoAttached && ifr) {
+          ifr.src = 'about:blank';
+          ifr.hidden = true;
+          ifr.style.display = 'none';
+        }
         v.hidden = false;
         v.style.display = 'block';
+        v.autoplay = true;
+        v.playsInline = true;
         v.setAttribute('playsinline', '');
-        v.srcObject = remoteStream;
+        v.setAttribute('webkit-playsinline', '');
+        if (v.srcObject !== remoteStream) {
+          v.srcObject = remoteStream;
+        }
         v.muted = false;
+        v.onloadedmetadata = function () {
+          v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
+        };
         v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
       };
 
