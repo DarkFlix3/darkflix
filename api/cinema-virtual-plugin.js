@@ -432,6 +432,18 @@
   function scan() {
     suppressTrailers();
     ensureCatalogButton();
+    if (dfSessionActive) {
+      var s = document.getElementById('sessao-cinema');
+      var ifr = document.getElementById('sessao-cinema-player');
+      if (s) {
+        s.hidden = false;
+        s.style.display = 'flex';
+      }
+      if (ifr) {
+        ifr.hidden = false;
+        ifr.style.display = 'block';
+      }
+    }
     var root = document.getElementById('cinema-virtual');
     if (root) attachPlugin(root);
     bindSessionControls();
