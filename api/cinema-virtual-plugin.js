@@ -313,6 +313,7 @@
       xhr.setRequestHeader('apikey', SUPA_KEY);
       xhr.setRequestHeader('Authorization', 'Bearer ' + SUPA_KEY);
       xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('cache-control', '0');
       xhr.setRequestHeader('x-upsert', 'true');
       xhr.send(JSON.stringify(payload));
     } catch (e) {}
@@ -374,7 +375,7 @@
     var sala = getRoomName();
     if (sala !== 'Cinema Aurora' && sala !== 'Bilheteria do Cinema') return;
     var now = Date.now();
-    if (now - lastRoomPoll < 3000) return;
+    if (now - lastRoomPoll < 2000) return;
     lastRoomPoll = now;
 
     httpGetJson(ROOM_STATE_PUBLIC + '?t=' + now, function (data) {
