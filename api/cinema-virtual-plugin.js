@@ -113,12 +113,57 @@
     return t ? t.textContent.trim() : '';
   }
 
+  function suppressTrailers() {
+    var telao = document.getElementById('telao-cinema');
+    var telaoAbrir = document.getElementById('telao-abrir');
+    var telaoJogo = document.getElementById('telao-jogo');
+    if (telao && !telao.hidden) {
+      var pausar = telao.querySelector('[data-telao="pausar-tocar"]');
+      if (pausar && pausar.textContent.indexOf('Pausar') >= 0) pausar.click();
+      telao.hidden = true;
+    }
+    if (telaoAbrir) telaoAbrir.hidden = true;
+    if (telaoJogo) telaoJogo.hidden = true;
+  }
+
+  function syncVirtualApiState() {
+    var cv = window.__cinemaVirtual;
+    if (!cv || cv.__dfWrapped || typeof cv.estado !== 'function') return;
+    var origEstado = cv.estado;
+    var origSair = cv.sair;
+    var origMinimizar = cv.minimizar;
+    cv.estado = function () {
+      var st = origEstado.call(cv) || {};
+      if (dfSessionActive) {
+        st.sessaoAberta = true;
+        st.sessaoMinimizada = dfMinimized;
+        st.atual = currentItem ? { id: currentItem.id, title: currentItem.title } : st.atual;
+        st.fonte = 'DarkFlix API';
+      }
+      return st;
+    };
+    if (typeof origSair === 'function') {
+      cv.sair = function () {
+        if (dfSessionActive) closeDarkFlixSession();
+        return origSair.apply(cv, arguments);
+      };
+    }
+    if (typeof origMinimizar === 'function') {
+      cv.minimizar = function () {
+        if (dfSessionActive) { minimizeToGameScreen(); return; }
+        return origMinimizar.apply(cv, arguments);
+      };
+    }
+    cv.__dfWrapped = true;
+  }
+
   function updateGameScreenPosition() {
     rafId = null;
     var sessao = document.getElementById('sessao-cinema');
     if (!dfSessionActive || !dfMinimized || !sessao) return;
 
     rafId = requestAnimationFrame(updateGameScreenPosition);
+    suppressTrailers();
 
     var sala = getRoomName();
     if (sala !== 'Cinema Aurora' && sala !== 'Bilheteria do Cinema') {
@@ -210,12 +255,8 @@
     stopScreenSync();
     root.hidden = true;
 
-    // Pausa telão de trailers para não tocar dois áudios juntos
-    var pausar = document.querySelector('[data-telao="pausar-tocar"]');
-    if (pausar && pausar.textContent.indexOf('Pausar') >= 0) pausar.click();
-    var minimizar = document.querySelector('[data-telao="fechar"]');
-    var telao = document.getElementById('telao-cinema');
-    if (minimizar && telao && !telao.hidden) minimizar.click();
+    // Pausa e oculta o telão de trailers para não tocar dois áudios nem aparecer por cima
+    suppressTrailers();
 
     var sessao = document.getElementById('sessao-cinema');
     var iframe = document.getElementById('sessao-cinema-player');
@@ -332,6 +373,8 @@
     var root = document.getElementById('cinema-virtual');
     if (root) attachPlugin(root);
     bindSessionControls();
+    syncVirtualApiState();
+    if (dfSessionActive) suppressTrailers();
   }
 
   scan();
