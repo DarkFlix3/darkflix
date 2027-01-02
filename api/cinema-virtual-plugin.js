@@ -15,13 +15,31 @@
   var CINEMA_BASE = 'https://darkflix3.github.io/darkflix/cinema.html';
   var TMDB_KEY = '1084015975402c8b0a0b81e807d2f7c8';
 
-  var catalogItems = [];
+  var STARTER_ITEMS = [
+    { id: 1003596, type: 'movie', title: 'Vingadores: Doutor Destino', year: '2026', rating: 6.5, poster: 'https://image.tmdb.org/t/p/w500/aSzeVbyyU65420A1646YfHcf6Zt.jpg', cinema_url_clean: CINEMA_BASE + '?id=1003596&type=movie&hud=0' },
+    { id: 157336, type: 'movie', title: 'Interestelar', year: '2014', rating: 8.5, poster: 'https://image.tmdb.org/t/p/w500/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg', cinema_url_clean: CINEMA_BASE + '?id=157336&type=movie&hud=0' },
+    { id: 533535, type: 'movie', title: 'Deadpool & Wolverine', year: '2024', rating: 7.6, poster: 'https://image.tmdb.org/t/p/w500/cJFqqiDYprqExaXatu4AaoMzDG2.jpg', cinema_url_clean: CINEMA_BASE + '?id=533535&type=movie&hud=0' },
+    { id: 299534, type: 'movie', title: 'Vingadores: Ultimato', year: '2019', rating: 8.2, poster: 'https://image.tmdb.org/t/p/w500/q6725aR8Zs4IwGMXzZT8aC8lh41.jpg', cinema_url_clean: CINEMA_BASE + '?id=299534&type=movie&hud=0' },
+    { id: 634649, type: 'movie', title: 'Homem-Aranha: Sem Volta Para Casa', year: '2021', rating: 7.9, poster: 'https://image.tmdb.org/t/p/w500/fVzXp3NwovUlLe7fvoRynCmBPNc.jpg', cinema_url_clean: CINEMA_BASE + '?id=634649&type=movie&hud=0' },
+    { id: 76600, type: 'movie', title: 'Avatar: O Caminho da Água', year: '2022', rating: 7.6, poster: 'https://image.tmdb.org/t/p/w500/hm6nONQOgVpKmRK5YUX9EqfJ0NH.jpg', cinema_url_clean: CINEMA_BASE + '?id=76600&type=movie&hud=0' },
+    { id: 414906, type: 'movie', title: 'Batman', year: '2022', rating: 7.7, poster: 'https://image.tmdb.org/t/p/w500/wd7b4Nv9QBHDTIjc2m7sr0IUMoh.jpg', cinema_url_clean: CINEMA_BASE + '?id=414906&type=movie&hud=0' },
+    { id: 1396, type: 'tv', title: 'Breaking Bad', year: '2008', rating: 9.0, poster: 'https://image.tmdb.org/t/p/w500/hGwm9Cj3CdbJIqQWNExQqiYmCd4.jpg', cinema_url_clean: CINEMA_BASE + '?id=1396&type=tv&s=1&e=1&hud=0' },
+    { id: 66732, type: 'tv', title: 'Stranger Things', year: '2016', rating: 8.5, poster: 'https://image.tmdb.org/t/p/w500/twfKp60THrcOIep9sjHODOOfO8d.jpg', cinema_url_clean: CINEMA_BASE + '?id=66732&type=tv&s=1&e=1&hud=0' },
+    { id: 1022789, type: 'movie', title: 'Divertida Mente 2', year: '2024', rating: 7.6, poster: 'https://image.tmdb.org/t/p/w500/9h2KgGXSmWigNTn3kQdEFFngj9i.jpg', cinema_url_clean: CINEMA_BASE + '?id=1022789&type=movie&hud=0' },
+    { id: 519182, type: 'movie', title: 'Meu Malvado Favorito 4', year: '2024', rating: 7.1, poster: 'https://image.tmdb.org/t/p/w500/4yz6s9v7K9H0u5r6O7w2zJ8e6lG.jpg', cinema_url_clean: CINEMA_BASE + '?id=519182&type=movie&hud=0' },
+    { id: 155, type: 'movie', title: 'Batman: O Cavaleiro das Trevas', year: '2008', rating: 8.5, poster: 'https://image.tmdb.org/t/p/w500/iGZX91hBCs966d8j7gC0jG8aO0G.jpg', cinema_url_clean: CINEMA_BASE + '?id=155&type=movie&hud=0' }
+  ];
+
+  var catalogItems = STARTER_ITEMS.slice();
+  var fullCatalogLoaded = false;
+  var loadingCatalog = false;
   var searchItems = null;
   var searchTimer = null;
   var dfSessionActive = false;
   var dfMinimized = false;
   var currentItem = null;
   var rafId = null;
+  var lastRenderSig = '';
 
   // CSS para transformar #sessao-cinema no telao isometrico do jogo sem recarregar o iframe
   var style = document.createElement('style');
@@ -62,27 +80,36 @@
   }
 
   function loadCatalog(cb) {
-    if (catalogItems.length) { cb(); return; }
+    if (fullCatalogLoaded) { cb(false); return; }
+    if (loadingCatalog) return;
+    loadingCatalog = true;
     fetch(CATALOG_URL + '?t=' + Date.now())
       .then(function (r) { return r.json(); })
       .then(function (d) {
+        loadingCatalog = false;
         if (d && Array.isArray(d.items) && d.items.length) {
           catalogItems = d.items;
+          fullCatalogLoaded = true;
         }
-        cb();
+        cb(true);
       })
       .catch(function () {
         fetch('https://api.themoviedb.org/3/trending/all/week?api_key=' + TMDB_KEY + '&language=pt-BR')
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            catalogItems = (d.results || []).filter(function (x) { return x.media_type !== 'person' && x.poster_path; }).map(mapTmdb);
-            cb();
+            loadingCatalog = false;
+            var res = (d.results || []).filter(function (x) { return x.media_type !== 'person' && x.poster_path; }).map(mapTmdb);
+            if (res.length) {
+              catalogItems = res;
+              fullCatalogLoaded = true;
+            }
+            cb(true);
           })
-          .catch(cb);
+          .catch(function () { loadingCatalog = false; cb(false); });
       });
   }
 
-  function renderGrid(root) {
+  function renderGrid(root, force) {
     var grade = root.querySelector('.cv-grade');
     var rodape = root.querySelector('.cv-rodape');
     var buscaEl = root.querySelector('.cv-busca');
@@ -93,6 +120,11 @@
       return !q || String(it.title || '').toLowerCase().indexOf(q) >= 0 ||
         String(it.original_title || '').toLowerCase().indexOf(q) >= 0;
     });
+
+    var sig = (fullCatalogLoaded ? 'F:' : 'S:') + q + ':' + list.map(function (i) { return i.id; }).join(',');
+    var alreadyHasDf = !!grade.querySelector('[data-df-id]');
+    if (!force && alreadyHasDf && sig === lastRenderSig) return;
+    lastRenderSig = sig;
 
     if (!list.length) {
       grade.innerHTML = '<div class="cv-vazio">Nenhum título encontrado. Tente outro nome.</div>';
@@ -392,12 +424,14 @@
       openDarkFlixSession(root, item);
     }, true);
 
-    loadCatalog(function () { renderGrid(root); });
+    renderGrid(root, true);
+    loadCatalog(function (changed) { if (changed) renderGrid(root, true); });
 
     if (window.MutationObserver) {
       new MutationObserver(function () {
         if (!root.hidden) {
-          loadCatalog(function () { renderGrid(root); });
+          renderGrid(root, false);
+          loadCatalog(function (changed) { if (changed) renderGrid(root, true); });
         }
       }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
     }
