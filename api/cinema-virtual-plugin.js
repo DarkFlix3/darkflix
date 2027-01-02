@@ -28,7 +28,7 @@
   style.textContent =
     '#sessao-cinema.df-no-telao{' +
     'left:0 !important;top:0 !important;right:auto !important;bottom:auto !important;' +
-    'width:192px !important;height:136px !important;z-index:41 !important;' +
+    'width:192px !important;height:136px !important;z-index:55 !important;' +
     'transform-origin:0 0 !important;pointer-events:none !important;' +
     'overflow:hidden !important;background:#000 !important}' +
     '#sessao-cinema.df-no-telao .cv-barra{display:none !important}' +
@@ -116,12 +116,17 @@
   }
 
   function suppressTrailers() {
+    var sessao = document.getElementById('sessao-cinema');
+    var sp = document.getElementById('sessao-cinema-player');
+    if (sessao && sp && sp.parentElement !== sessao) {
+      sessao.appendChild(sp);
+    }
     ['telao-cinema', 'telao-abrir', 'telao-jogo'].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
       el.hidden = true;
       el.style.display = 'none';
-      var ifr = el.querySelector && el.querySelector('iframe');
+      var ifr = el.querySelector && el.querySelector('iframe:not(#sessao-cinema-player)');
       if (ifr && ifr.src && ifr.src !== 'about:blank') ifr.src = 'about:blank';
     });
   }
@@ -266,6 +271,9 @@
 
     sessao.classList.remove('df-no-telao', 'df-telao-oculto');
     sessao.style.transform = '';
+    if (iframe.parentElement !== sessao) {
+      sessao.appendChild(iframe);
+    }
 
     var nomeEl = sessao.querySelector('.cv-nome');
     if (nomeEl) nomeEl.textContent = 'Passando agora: ' + item.title + (item.year ? ' (' + item.year + ')' : '');
@@ -278,8 +286,10 @@
     if (telaJogo) telaJogo.hidden = true;
 
     sessao.hidden = false;
+    sessao.style.display = 'flex';
     if (reabrir) reabrir.hidden = true;
     iframe.hidden = false;
+    iframe.style.display = 'block';
     iframe.src = item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0');
   }
 
