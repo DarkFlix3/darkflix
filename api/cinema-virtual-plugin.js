@@ -14,6 +14,10 @@
   var CATALOG_URL = 'https://darkflix3.github.io/darkflix/api/catalogo.json';
   var CINEMA_BASE = 'https://darkflix3.github.io/darkflix/cinema.html';
   var TMDB_KEY = '1084015975402c8b0a0b81e807d2f7c8';
+  var SUPA_URL = 'https://xrnasaatjalabztqsgpx.supabase.co';
+  var SUPA_KEY = 'sb_publishable_evCBh1_V5maHrXXGxfGbBQ_UbYByfe2';
+  var ROOM_STATE_PUBLIC = SUPA_URL + '/storage/v1/object/public/equipe/cinema-sessao-ativa.json';
+  var ROOM_STATE_WRITE = SUPA_URL + '/storage/v1/object/equipe/cinema-sessao-ativa.json';
 
   var STARTER_ITEMS = [
     { id: 1003596, type: 'movie', title: 'Vingadores: Doutor Destino', year: '2026', rating: 6.5, poster: 'https://image.tmdb.org/t/p/w500/aSzeVbyyU65420A1646YfHcf6Zt.jpg', cinema_url_clean: CINEMA_BASE + '?id=1003596&type=movie&hud=0' },
@@ -40,6 +44,10 @@
   var currentItem = null;
   var rafId = null;
   var lastRenderSig = '';
+  var currentSessionId = '';
+  var isHostSession = false;
+  var dismissedSessionId = '';
+  var lastRoomPoll = 0;
 
   // CSS para transformar #sessao-cinema no telao isometrico do jogo sem recarregar o iframe
   var style = document.createElement('style');
@@ -298,10 +306,102 @@
     if (reabrir) reabrir.hidden = true;
   }
 
+  function publishRoomSession(payload) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', ROOM_STATE_WRITE, true);
+      xhr.setRequestHeader('apikey', SUPA_KEY);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + SUPA_KEY);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('x-upsert', 'true');
+      xhr.send(JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function joinSharedSession(data) {
+    if (!data || !data.active || !data.item || !data.sessionId) return;
+    if (data.sessionId === dismissedSessionId || data.sessionId === currentSessionId) return;
+    // Ignorar sessões muito antigas (> 4h)
+    if (data.startedAt && (Date.now() - data.startedAt) > 4 * 3600 * 1000) return;
+
+    var sessao = document.getElementById('sessao-cinema');
+    var iframe = document.getElementById('sessao-cinema-player');
+    if (!sessao || !iframe) {
+      if (window.__cinemaVirtual && typeof window.__cinemaVirtual.abrirCatalogo === 'function') {
+        window.__cinemaVirtual.abrirCatalogo();
+        var c = document.getElementById('cinema-virtual');
+        if (c) c.hidden = true;
+      }
+      sessao = document.getElementById('sessao-cinema');
+      iframe = document.getElementById('sessao-cinema-player');
+      if (!sessao || !iframe) return;
+    }
+
+    var item = data.item;
+    var elapsed = data.startedAt ? Math.max(0, Math.floor((Date.now() - data.startedAt) / 1000)) : 0;
+    var baseUrl = item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0');
+    var joinUrl = elapsed > 3 ? (baseUrl + (baseUrl.indexOf('?') >= 0 ? '&' : '?') + 't=' + elapsed) : baseUrl;
+
+    currentItem = item;
+    currentSessionId = data.sessionId;
+    isHostSession = false;
+    dfSessionActive = true;
+
+    suppressTrailers();
+    if (iframe.parentElement !== sessao) sessao.appendChild(iframe);
+    var video = document.getElementById('sessao-cinema-video');
+    if (video) {
+      try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+      video.hidden = true;
+    }
+    var telaJogo = document.getElementById('cinema-virtual-jogo');
+    if (telaJogo) telaJogo.hidden = true;
+
+    var nomeEl = sessao.querySelector('.cv-nome');
+    if (nomeEl) nomeEl.textContent = 'Passando agora: ' + item.title + (item.year ? ' (' + item.year + ')' : '');
+
+    iframe.hidden = false;
+    iframe.style.display = 'block';
+    iframe.src = joinUrl;
+
+    // Entra direto no telão 3D do Cinema Aurora (e libera botão para abrir em tela cheia)
+    sessao.hidden = false;
+    sessao.style.display = 'flex';
+    minimizeToGameScreen();
+  }
+
+  function pollRoomSession() {
+    var sala = getRoomName();
+    if (sala !== 'Cinema Aurora' && sala !== 'Bilheteria do Cinema') return;
+    var now = Date.now();
+    if (now - lastRoomPoll < 3000) return;
+    lastRoomPoll = now;
+
+    httpGetJson(ROOM_STATE_PUBLIC + '?t=' + now, function (data) {
+      if (!data) return;
+      if (!data.active) {
+        if (dfSessionActive && !isHostSession && currentSessionId) {
+          closeDarkFlixSession();
+        }
+        return;
+      }
+      if (data.sessionId && data.sessionId !== currentSessionId) {
+        joinSharedSession(data);
+      }
+    });
+  }
+
   function closeDarkFlixSession() {
+    if (isHostSession && currentSessionId) {
+      publishRoomSession({ active: false, sessionId: currentSessionId, endedAt: Date.now() });
+    } else if (currentSessionId) {
+      dismissedSessionId = currentSessionId;
+    }
     dfSessionActive = false;
     dfMinimized = false;
     currentItem = null;
+    currentSessionId = '';
+    isHostSession = false;
     stopScreenSync();
     var sessao = document.getElementById('sessao-cinema');
     var iframe = document.getElementById('sessao-cinema-player');
@@ -318,10 +418,26 @@
   function openDarkFlixSession(root, item) {
     if (!item) return;
     currentItem = item;
+    currentSessionId = 'df_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    isHostSession = true;
+    dismissedSessionId = '';
     dfSessionActive = true;
     dfMinimized = false;
     stopScreenSync();
-    root.hidden = true;
+    if (root) root.hidden = true;
+
+    publishRoomSession({
+      active: true,
+      sessionId: currentSessionId,
+      startedAt: Date.now(),
+      item: {
+        id: item.id,
+        type: item.type || 'movie',
+        title: item.title,
+        year: item.year || '',
+        cinema_url_clean: item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0')
+      }
+    });
 
     // Pausa e oculta o telão de trailers para não tocar dois áudios nem aparecer por cima
     suppressTrailers();
@@ -483,6 +599,8 @@
         } else if (cat) {
           cat.hidden = false;
         }
+        var r = document.getElementById('cinema-virtual');
+        if (r) attachPlugin(r);
       });
       document.body.appendChild(btn);
     }
@@ -494,6 +612,7 @@
   function scan() {
     suppressTrailers();
     ensureCatalogButton();
+    pollRoomSession();
     if (dfSessionActive) {
       var s = document.getElementById('sessao-cinema');
       var ifr = document.getElementById('sessao-cinema-player');
