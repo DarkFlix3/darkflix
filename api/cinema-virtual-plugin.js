@@ -48,6 +48,139 @@
   var isHostSession = false;
   var dismissedSessionId = '';
   var lastRoomPoll = 0;
+  var localStream = null;
+  var hostPeer = null;
+  var viewerPeer = null;
+  var activeWebrtcPeerId = '';
+
+  function buildCleanUrl(item) {
+    var tipo = (item && item.type === 'tv') ? 'tv' : 'movie';
+    var base = item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + tipo + (tipo === 'tv' ? '&s=1&e=1' : '') + '&hud=0');
+    if (tipo === 'movie' && base.indexOf('servidor=') < 0) {
+      base += (base.indexOf('?') >= 0 ? '&' : '?') + 'servidor=watchplay';
+    }
+    return base;
+  }
+
+  function loadPeerJs(cb) {
+    if (window.Peer) { cb(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload = cb;
+    s.onerror = function () {};
+    document.head.appendChild(s);
+  }
+
+  function stopWebRtc() {
+    if (localStream) {
+      try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      localStream = null;
+    }
+    if (hostPeer) {
+      try { hostPeer.destroy(); } catch (e) {}
+      hostPeer = null;
+    }
+    if (viewerPeer) {
+      try { viewerPeer.destroy(); } catch (e) {}
+      viewerPeer = null;
+    }
+    activeWebrtcPeerId = '';
+    var v = document.getElementById('sessao-cinema-video');
+    if (v) {
+      try { v.pause(); v.srcObject = null; } catch (e) {}
+      v.hidden = true;
+    }
+    var b = document.getElementById('df-live-cast-btn');
+    if (b) b.textContent = '📡 Transmitir ao vivo';
+  }
+
+  function startHostBroadcast() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') return;
+    if (localStream) {
+      stopWebRtc();
+      if (isHostSession && currentSessionId && currentItem) {
+        publishRoomSession({
+          active: true,
+          sessionId: currentSessionId,
+          startedAt: Date.now(),
+          item: {
+            id: currentItem.id,
+            type: currentItem.type || 'movie',
+            title: currentItem.title,
+            year: currentItem.year || '',
+            cinema_url_clean: buildCleanUrl(currentItem)
+          }
+        });
+      }
+      return;
+    }
+    navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
+      localStream = stream;
+      var btn = document.getElementById('df-live-cast-btn');
+      if (btn) btn.textContent = '🔴 Parar transmissão';
+      var vt = stream.getVideoTracks()[0];
+      if (vt) {
+        vt.onended = function () {
+          stopWebRtc();
+        };
+      }
+      loadPeerJs(function () {
+        var peerId = 'dfhost_' + (currentSessionId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '');
+        hostPeer = new window.Peer(peerId);
+        hostPeer.on('open', function (id) {
+          if (!currentItem) return;
+          publishRoomSession({
+            active: true,
+            sessionId: currentSessionId,
+            startedAt: Date.now(),
+            webrtcPeerId: id,
+            item: {
+              id: currentItem.id,
+              type: currentItem.type || 'movie',
+              title: currentItem.title,
+              year: currentItem.year || '',
+              cinema_url_clean: buildCleanUrl(currentItem)
+            }
+          });
+        });
+        hostPeer.on('connection', function (conn) {
+          conn.on('open', function () {
+            if (localStream && hostPeer) {
+              hostPeer.call(conn.peer, localStream);
+            }
+          });
+        });
+      });
+    }).catch(function () {});
+  }
+
+  function connectAsWebRtcViewer(targetPeerId) {
+    if (!targetPeerId || activeWebrtcPeerId === targetPeerId) return;
+    activeWebrtcPeerId = targetPeerId;
+    loadPeerJs(function () {
+      if (viewerPeer) { try { viewerPeer.destroy(); } catch (e) {} }
+      viewerPeer = new window.Peer();
+      viewerPeer.on('open', function () {
+        var conn = viewerPeer.connect(targetPeerId);
+        conn.on('error', function () {});
+      });
+      viewerPeer.on('call', function (call) {
+        call.answer();
+        call.on('stream', function (remoteStream) {
+          var sessao = document.getElementById('sessao-cinema');
+          var ifr = document.getElementById('sessao-cinema-player');
+          var v = document.getElementById('sessao-cinema-video');
+          if (!sessao || !v) return;
+          if (ifr) { ifr.src = 'about:blank'; ifr.hidden = true; ifr.style.display = 'none'; }
+          v.hidden = false;
+          v.style.display = 'block';
+          v.srcObject = remoteStream;
+          v.muted = false;
+          v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
+        });
+      });
+    });
+  }
 
   // CSS para transformar #sessao-cinema no telao isometrico do jogo sem recarregar o iframe
   var style = document.createElement('style');
@@ -58,10 +191,11 @@
     'transform-origin:0 0 !important;pointer-events:none !important;' +
     'overflow:hidden !important;background:#000 !important}' +
     '#sessao-cinema.df-no-telao .cv-barra{display:none !important}' +
-    '#sessao-cinema.df-no-telao #sessao-cinema-player{' +
+    '#sessao-cinema.df-no-telao #sessao-cinema-player,' +
+    '#sessao-cinema.df-no-telao #sessao-cinema-video{' +
     'flex:none !important;width:480px !important;height:340px !important;' +
     'transform:scale(0.4) !important;transform-origin:0 0 !important;' +
-    'border:0 !important;display:block !important}' +
+    'border:0 !important;display:block !important;object-fit:contain !important;background:#000 !important}' +
     '#sessao-cinema.df-telao-oculto{opacity:0 !important;pointer-events:none !important;transform:translate(-9999px,-9999px) !important}';
   (document.head || document.documentElement).appendChild(style);
 
@@ -340,7 +474,7 @@
 
     var item = data.item;
     var elapsed = data.startedAt ? Math.max(0, Math.floor((Date.now() - data.startedAt) / 1000)) : 0;
-    var baseUrl = item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0');
+    var baseUrl = buildCleanUrl(item);
     var joinUrl = elapsed > 3 ? (baseUrl + (baseUrl.indexOf('?') >= 0 ? '&' : '?') + 't=' + elapsed) : baseUrl;
 
     currentItem = item;
@@ -369,6 +503,9 @@
     sessao.hidden = false;
     sessao.style.display = 'flex';
     minimizeToGameScreen();
+    if (data.webrtcPeerId) {
+      connectAsWebRtcViewer(data.webrtcPeerId);
+    }
   }
 
   function pollRoomSession() {
@@ -388,11 +525,14 @@
       }
       if (data.sessionId && data.sessionId !== currentSessionId) {
         joinSharedSession(data);
+      } else if (data.webrtcPeerId && !isHostSession && data.webrtcPeerId !== activeWebrtcPeerId) {
+        connectAsWebRtcViewer(data.webrtcPeerId);
       }
     });
   }
 
   function closeDarkFlixSession() {
+    stopWebRtc();
     if (isHostSession && currentSessionId) {
       publishRoomSession({ active: false, sessionId: currentSessionId, endedAt: Date.now() });
     } else if (currentSessionId) {
@@ -427,6 +567,7 @@
     stopScreenSync();
     if (root) root.hidden = true;
 
+    var cleanUrl = buildCleanUrl(item);
     publishRoomSession({
       active: true,
       sessionId: currentSessionId,
@@ -436,7 +577,7 @@
         type: item.type || 'movie',
         title: item.title,
         year: item.year || '',
-        cinema_url_clean: item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0')
+        cinema_url_clean: cleanUrl
       }
     });
 
@@ -470,7 +611,20 @@
     if (reabrir) reabrir.hidden = true;
     iframe.hidden = false;
     iframe.style.display = 'block';
-    iframe.src = item.cinema_url_clean || (CINEMA_BASE + '?id=' + encodeURIComponent(item.id) + '&type=' + encodeURIComponent(item.type || 'movie') + '&hud=0');
+    iframe.src = buildCleanUrl(item);
+
+    // Adiciona botão de transmissão ao vivo apenas em PC/navegadores com getDisplayMedia
+    var barra = sessao.querySelector('.cv-barra');
+    if (barra && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function' && !document.getElementById('df-live-cast-btn')) {
+      var castBtn = document.createElement('button');
+      castBtn.id = 'df-live-cast-btn';
+      castBtn.type = 'button';
+      castBtn.textContent = '📡 Transmitir ao vivo';
+      castBtn.title = 'Transmitir sua aba com áudio para todos na sala (sem propaganda)';
+      castBtn.addEventListener('click', startHostBroadcast);
+      var refBtn = barra.querySelector('[data-cv="minimizar"]') || barra.lastElementChild;
+      barra.insertBefore(castBtn, refBtn);
+    }
   }
 
   function bindDocumentControls() {
@@ -617,11 +771,16 @@
     if (dfSessionActive) {
       var s = document.getElementById('sessao-cinema');
       var ifr = document.getElementById('sessao-cinema-player');
+      var vid = document.getElementById('sessao-cinema-video');
       if (s) {
         s.hidden = false;
         s.style.display = 'flex';
       }
-      if (ifr) {
+      if (vid && vid.srcObject) {
+        vid.hidden = false;
+        vid.style.display = 'block';
+        if (ifr) { ifr.hidden = true; ifr.style.display = 'none'; }
+      } else if (ifr) {
         ifr.hidden = false;
         ifr.style.display = 'block';
       }
