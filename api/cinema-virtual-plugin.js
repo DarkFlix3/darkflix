@@ -49,9 +49,26 @@
   var dismissedSessionId = '';
   var lastRoomPoll = 0;
   var localStream = null;
-  var hostPeer = null;
-  var viewerPeer = null;
-  var activeWebrtcPeerId = '';
+  var webrtcActive = false;
+  var activeBroadcastId = '';
+  var hostSignalTimer = null;
+  var viewerSignalTimer = null;
+  var hostPcs = {};
+  var answeredViewers = {};
+  var viewerPc = null;
+  var myViewerId = 'v_' + Math.random().toString(36).slice(2, 9);
+
+  var OFFERS_URL_WRITE = SUPA_URL + '/storage/v1/object/equipe/cinema-webrtc-offers.json';
+  var OFFERS_URL_READ = SUPA_URL + '/storage/v1/object/public/equipe/cinema-webrtc-offers.json';
+  var ANSWERS_URL_WRITE = SUPA_URL + '/storage/v1/object/equipe/cinema-webrtc-answers.json';
+  var ANSWERS_URL_READ = SUPA_URL + '/storage/v1/object/public/equipe/cinema-webrtc-answers.json';
+  var RTC_CFG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
+    ]
+  };
 
   function buildCleanUrl(item) {
     var tipo = (item && item.type === 'tv') ? 'tv' : 'movie';
@@ -62,29 +79,52 @@
     return base;
   }
 
-  function loadPeerJs(cb) {
-    if (window.Peer) { cb(); return; }
-    var s = document.createElement('script');
-    s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-    s.onload = cb;
-    s.onerror = function () {};
-    document.head.appendChild(s);
+  function supaWriteJson(url, obj, cb) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', url, true);
+      xhr.setRequestHeader('apikey', SUPA_KEY);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + SUPA_KEY);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.setRequestHeader('cache-control', '0');
+      xhr.setRequestHeader('x-upsert', 'true');
+      xhr.onload = function () { if (cb) cb(xhr.status); };
+      xhr.onerror = function () { if (cb) cb(0); };
+      xhr.send(JSON.stringify(obj));
+    } catch (e) { if (cb) cb(0); }
+  }
+
+  function waitIceComplete(pc, cb) {
+    if (pc.iceGatheringState === 'complete') { cb(); return; }
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      pc.removeEventListener('icegatheringstatechange', onChange);
+      cb();
+    }
+    function onChange() {
+      if (pc.iceGatheringState === 'complete') finish();
+    }
+    pc.addEventListener('icegatheringstatechange', onChange);
+    setTimeout(finish, 1800);
   }
 
   function stopWebRtc() {
+    webrtcActive = false;
+    activeBroadcastId = '';
+    if (hostSignalTimer) { clearInterval(hostSignalTimer); hostSignalTimer = null; }
+    if (viewerSignalTimer) { clearInterval(viewerSignalTimer); viewerSignalTimer = null; }
+    Object.keys(hostPcs).forEach(function (k) {
+      try { hostPcs[k].close(); } catch (e) {}
+    });
+    hostPcs = {};
+    answeredViewers = {};
+    if (viewerPc) { try { viewerPc.close(); } catch (e) {} viewerPc = null; }
     if (localStream) {
       try { localStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
       localStream = null;
     }
-    if (hostPeer) {
-      try { hostPeer.destroy(); } catch (e) {}
-      hostPeer = null;
-    }
-    if (viewerPeer) {
-      try { viewerPeer.destroy(); } catch (e) {}
-      viewerPeer = null;
-    }
-    activeWebrtcPeerId = '';
     var v = document.getElementById('sessao-cinema-video');
     if (v) {
       try { v.pause(); v.srcObject = null; } catch (e) {}
@@ -92,6 +132,35 @@
     }
     var b = document.getElementById('df-live-cast-btn');
     if (b) b.textContent = '📡 Transmitir ao vivo';
+  }
+
+  function answerViewerOffer(broadcastId, viewerId, offerSdp) {
+    if (!localStream || answeredViewers[viewerId]) return;
+    answeredViewers[viewerId] = true;
+    try {
+      var pc = new RTCPeerConnection(RTC_CFG);
+      hostPcs[viewerId] = pc;
+      localStream.getTracks().forEach(function (track) {
+        pc.addTrack(track, localStream);
+      });
+      pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: offerSdp }))
+        .then(function () { return pc.createAnswer(); })
+        .then(function (ans) { return pc.setLocalDescription(ans); })
+        .then(function () {
+          waitIceComplete(pc, function () {
+            httpGetJson(ANSWERS_URL_READ + '?t=' + Date.now(), function (cur) {
+              var map = (cur && cur.broadcastId === broadcastId && cur.answers) ? cur.answers : {};
+              map[viewerId] = { sdp: pc.localDescription.sdp, ts: Date.now() };
+              supaWriteJson(ANSWERS_URL_WRITE, { broadcastId: broadcastId, answers: map });
+            }, function () {
+              var map = {};
+              map[viewerId] = { sdp: pc.localDescription.sdp, ts: Date.now() };
+              supaWriteJson(ANSWERS_URL_WRITE, { broadcastId: broadcastId, answers: map });
+            });
+          });
+        })
+        .catch(function () { delete answeredViewers[viewerId]; });
+    } catch (e) { delete answeredViewers[viewerId]; }
   }
 
   function startHostBroadcast() {
@@ -116,93 +185,108 @@
     }
     navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
       localStream = stream;
+      webrtcActive = true;
+      var broadcastId = 'bc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       var btn = document.getElementById('df-live-cast-btn');
       if (btn) btn.textContent = '🔴 Parar transmissão';
       var vt = stream.getVideoTracks()[0];
-      if (vt) {
-        vt.onended = function () {
-          stopWebRtc();
-        };
-      }
-      loadPeerJs(function () {
-        var peerId = 'dfhost_' + (currentSessionId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '');
-        var calledPeers = {};
-        hostPeer = new window.Peer(peerId, {
-          config: {
-            iceServers: [
-              { urls: 'stun:stun.l.google.com:19302' },
-              { urls: 'stun:stun1.l.google.com:19302' },
-              { urls: 'stun:stun2.l.google.com:19302' }
-            ]
+      if (vt) vt.onended = function () { stopWebRtc(); };
+
+      // Limpa ofertas/respostas antigas e publica a transmissão ao vivo
+      supaWriteJson(OFFERS_URL_WRITE, { broadcastId: broadcastId, offers: {} });
+      supaWriteJson(ANSWERS_URL_WRITE, { broadcastId: broadcastId, answers: {} });
+
+      if (currentItem) {
+        publishRoomSession({
+          active: true,
+          sessionId: currentSessionId,
+          startedAt: Date.now(),
+          webrtcPeerId: broadcastId,
+          item: {
+            id: currentItem.id,
+            type: currentItem.type || 'movie',
+            title: currentItem.title,
+            year: currentItem.year || '',
+            cinema_url_clean: buildCleanUrl(currentItem)
           }
         });
-        hostPeer.on('open', function (id) {
-          if (!currentItem) return;
-          publishRoomSession({
-            active: true,
-            sessionId: currentSessionId,
-            startedAt: Date.now(),
-            webrtcPeerId: id,
-            item: {
-              id: currentItem.id,
-              type: currentItem.type || 'movie',
-              title: currentItem.title,
-              year: currentItem.year || '',
-              cinema_url_clean: buildCleanUrl(currentItem)
+      }
+
+      hostSignalTimer = setInterval(function () {
+        if (!localStream || !webrtcActive) return;
+        httpGetJson(OFFERS_URL_READ + '?t=' + Date.now(), function (data) {
+          if (!data || data.broadcastId !== broadcastId || !data.offers) return;
+          Object.keys(data.offers).forEach(function (vid) {
+            if (!answeredViewers[vid] && data.offers[vid] && data.offers[vid].sdp) {
+              answerViewerOffer(broadcastId, vid, data.offers[vid].sdp);
             }
           });
         });
-        function sendStreamTo(peerIdTarget) {
-          if (!peerIdTarget || calledPeers[peerIdTarget] || !localStream || !hostPeer) return;
-          calledPeers[peerIdTarget] = true;
-          try { hostPeer.call(peerIdTarget, localStream); } catch (e) {}
-        }
-        hostPeer.on('connection', function (conn) {
-          conn.on('open', function () { sendStreamTo(conn.peer); });
-          conn.on('data', function () { sendStreamTo(conn.peer); });
-        });
-      });
+      }, 1200);
     }).catch(function () {});
   }
 
-  function connectAsWebRtcViewer(targetPeerId) {
-    if (!targetPeerId || activeWebrtcPeerId === targetPeerId) return;
-    activeWebrtcPeerId = targetPeerId;
-    loadPeerJs(function () {
-      if (viewerPeer) { try { viewerPeer.destroy(); } catch (e) {} }
-      viewerPeer = new window.Peer({
-        config: {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' },
-            { urls: 'stun:stun2.l.google.com:19302' }
-          ]
-        }
-      });
-      viewerPeer.on('open', function () {
-        var conn = viewerPeer.connect(targetPeerId);
-        conn.on('open', function () {
-          try { conn.send('watch'); } catch (e) {}
-        });
-        conn.on('error', function () {});
-      });
-      viewerPeer.on('call', function (call) {
-        call.answer();
-        call.on('stream', function (remoteStream) {
-          var sessao = document.getElementById('sessao-cinema');
-          var ifr = document.getElementById('sessao-cinema-player');
-          var v = document.getElementById('sessao-cinema-video');
-          if (!sessao || !v) return;
-          if (ifr) { ifr.src = 'about:blank'; ifr.hidden = true; ifr.style.display = 'none'; }
-          v.hidden = false;
-          v.style.display = 'block';
-          v.setAttribute('playsinline', '');
-          v.srcObject = remoteStream;
-          v.muted = false;
-          v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
-        });
-      });
-    });
+  function connectAsWebRtcViewer(broadcastId) {
+    if (!broadcastId || activeBroadcastId === broadcastId) return;
+    activeBroadcastId = broadcastId;
+    if (viewerSignalTimer) { clearInterval(viewerSignalTimer); viewerSignalTimer = null; }
+    if (viewerPc) { try { viewerPc.close(); } catch (e) {} viewerPc = null; }
+
+    try {
+      var pc = new RTCPeerConnection(RTC_CFG);
+      viewerPc = pc;
+      pc.addTransceiver('video', { direction: 'recvonly' });
+      pc.addTransceiver('audio', { direction: 'recvonly' });
+
+      var attached = false;
+      pc.ontrack = function (ev) {
+        if (attached) return;
+        var remoteStream = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+        attached = true;
+        var sessao = document.getElementById('sessao-cinema');
+        var ifr = document.getElementById('sessao-cinema-player');
+        var v = document.getElementById('sessao-cinema-video');
+        if (!sessao || !v) return;
+        if (ifr) { ifr.src = 'about:blank'; ifr.hidden = true; ifr.style.display = 'none'; }
+        v.hidden = false;
+        v.style.display = 'block';
+        v.setAttribute('playsinline', '');
+        v.srcObject = remoteStream;
+        v.muted = false;
+        v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
+      };
+
+      pc.createOffer()
+        .then(function (offer) { return pc.setLocalDescription(offer); })
+        .then(function () {
+          waitIceComplete(pc, function () {
+            httpGetJson(OFFERS_URL_READ + '?t=' + Date.now(), function (cur) {
+              var map = (cur && cur.broadcastId === broadcastId && cur.offers) ? cur.offers : {};
+              map[myViewerId] = { sdp: pc.localDescription.sdp, ts: Date.now() };
+              supaWriteJson(OFFERS_URL_WRITE, { broadcastId: broadcastId, offers: map });
+            }, function () {
+              var map = {};
+              map[myViewerId] = { sdp: pc.localDescription.sdp, ts: Date.now() };
+              supaWriteJson(OFFERS_URL_WRITE, { broadcastId: broadcastId, offers: map });
+            });
+
+            viewerSignalTimer = setInterval(function () {
+              if (!viewerPc || activeBroadcastId !== broadcastId) {
+                clearInterval(viewerSignalTimer);
+                return;
+              }
+              httpGetJson(ANSWERS_URL_READ + '?t=' + Date.now(), function (data) {
+                if (!data || data.broadcastId !== broadcastId || !data.answers || !data.answers[myViewerId]) return;
+                clearInterval(viewerSignalTimer);
+                viewerSignalTimer = null;
+                pc.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: data.answers[myViewerId].sdp }))
+                  .catch(function () {});
+              });
+            }, 1200);
+          });
+        })
+        .catch(function () {});
+    } catch (e) {}
   }
 
   // CSS para transformar #sessao-cinema no telao isometrico do jogo sem recarregar o iframe
@@ -554,7 +638,7 @@
       }
       if (data.sessionId && data.sessionId !== currentSessionId) {
         joinSharedSession(data);
-      } else if (data.webrtcPeerId && !isHostSession && data.webrtcPeerId !== activeWebrtcPeerId) {
+      } else if (data.webrtcPeerId && !isHostSession && data.webrtcPeerId !== activeBroadcastId) {
         connectAsWebRtcViewer(data.webrtcPeerId);
       }
     });
