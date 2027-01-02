@@ -8,6 +8,8 @@
   'use strict';
   if (window.__darkflixCinemaPlugin) return;
   window.__darkflixCinemaPlugin = true;
+  // Desativa o telão antigo de trailers do YouTube para não conflitar com a Sala de Cinema
+  window.__trailersCinemaAurora = true;
 
   var CATALOG_URL = 'https://darkflix3.github.io/darkflix/api/catalogo.json';
   var CINEMA_BASE = 'https://darkflix3.github.io/darkflix/cinema.html';
@@ -114,16 +116,14 @@
   }
 
   function suppressTrailers() {
-    var telao = document.getElementById('telao-cinema');
-    var telaoAbrir = document.getElementById('telao-abrir');
-    var telaoJogo = document.getElementById('telao-jogo');
-    if (telao && !telao.hidden) {
-      var pausar = telao.querySelector('[data-telao="pausar-tocar"]');
-      if (pausar && pausar.textContent.indexOf('Pausar') >= 0) pausar.click();
-      telao.hidden = true;
-    }
-    if (telaoAbrir) telaoAbrir.hidden = true;
-    if (telaoJogo) telaoJogo.hidden = true;
+    ['telao-cinema', 'telao-abrir', 'telao-jogo'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.hidden = true;
+      el.style.display = 'none';
+      var ifr = el.querySelector && el.querySelector('iframe');
+      if (ifr && ifr.src && ifr.src !== 'about:blank') ifr.src = 'about:blank';
+    });
   }
 
   function syncVirtualApiState() {
@@ -370,11 +370,11 @@
   }
 
   function scan() {
+    suppressTrailers();
     var root = document.getElementById('cinema-virtual');
     if (root) attachPlugin(root);
     bindSessionControls();
     syncVirtualApiState();
-    if (dfSessionActive) suppressTrailers();
   }
 
   scan();
