@@ -373,8 +373,35 @@
     }
   }
 
+  function ensureCatalogButton() {
+    var sala = getRoomName();
+    var dentro = sala === 'Cinema Aurora' || sala === 'Bilheteria do Cinema';
+    var cat = document.getElementById('cinema-virtual');
+    var catAberto = !!(cat && !cat.hidden);
+    var btn = document.getElementById('cinema-virtual-abrir');
+    if (!btn) {
+      if (!dentro || !document.body) return;
+      btn = document.createElement('button');
+      btn.id = 'cinema-virtual-abrir';
+      btn.type = 'button';
+      btn.style.cssText = 'position:fixed;bottom:64px;left:50%;transform:translateX(-50%);z-index:95;font-family:system-ui,sans-serif;font-weight:900;font-size:13px;cursor:pointer;color:#fff7e0;background:#571f2e;border:2px solid #ffe9a8;border-radius:999px;padding:9px 16px;box-shadow:0 8px 24px rgba(0,0,0,.55);';
+      btn.addEventListener('click', function () {
+        if (window.__cinemaVirtual && typeof window.__cinemaVirtual.abrirCatalogo === 'function') {
+          window.__cinemaVirtual.abrirCatalogo();
+        } else if (cat) {
+          cat.hidden = false;
+        }
+      });
+      document.body.appendChild(btn);
+    }
+    btn.textContent = '🍿 Escolher Filme';
+    btn.hidden = !dentro || dfSessionActive || catAberto;
+    btn.style.display = btn.hidden ? 'none' : '';
+  }
+
   function scan() {
     suppressTrailers();
+    ensureCatalogButton();
     var root = document.getElementById('cinema-virtual');
     if (root) attachPlugin(root);
     bindSessionControls();
