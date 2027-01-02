@@ -760,8 +760,30 @@
     iframe.style.display = 'block';
     iframe.src = buildCleanUrl(item);
 
-    // Adiciona botão de transmissão ao vivo apenas em PC/navegadores com getDisplayMedia
+    // Adiciona botão para alternar servidor do player caso o play não inicie
     var barra = sessao.querySelector('.cv-barra');
+    if (barra && !document.getElementById('df-switch-player-btn')) {
+      var swBtn = document.createElement('button');
+      swBtn.id = 'df-switch-player-btn';
+      swBtn.type = 'button';
+      swBtn.textContent = '🔄 Player';
+      swBtn.title = 'Trocar servidor do player se o vídeo não iniciar';
+      swBtn.addEventListener('click', function () {
+        if (!currentItem) return;
+        var curSrc = iframe.src || buildCleanUrl(currentItem);
+        var nextSrv = curSrc.indexOf('servidor=watchplay') >= 0
+          ? 'myembed'
+          : (curSrc.indexOf('servidor=myembed') >= 0 ? '2embed' : 'watchplay');
+        var cleanNext = curSrc.replace(/([?&])servidor=[^&]*/i, '');
+        cleanNext += (cleanNext.indexOf('?') >= 0 ? '&' : '?') + 'servidor=' + nextSrv;
+        iframe.src = cleanNext;
+        swBtn.textContent = '🔄 ' + nextSrv;
+      });
+      var refSw = barra.querySelector('[data-cv="minimizar"]') || barra.lastElementChild;
+      barra.insertBefore(swBtn, refSw);
+    }
+
+    // Adiciona botão de transmissão ao vivo apenas em PC/navegadores com getDisplayMedia
     if (barra && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function' && !document.getElementById('df-live-cast-btn')) {
       var castBtn = document.createElement('button');
       castBtn.id = 'df-live-cast-btn';
